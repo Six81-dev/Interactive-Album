@@ -9,6 +9,44 @@ interaction, and hosted on GitHub Pages so it opens from a link on any device.
 
 ---
 
+## Album
+
+| | |
+|---|---|
+| **Title** | *Know Thy Namesake* |
+| **Band** | JustJoshNAi |
+| **Genre** | Symphonic power metal |
+| **Tracks** | 12, following the book of Joshua in order |
+| **Source** | Album concept doc (lyrics, scripture, story beats, art direction) |
+| **Audio** | All 12 songs generated (Suno); files to be supplied |
+
+| # | Title | Scripture | Palette |
+|---|---|---|---|
+| 1 | Be Strong and Courageous | Joshua 1:1-9 | Dawn gold |
+| 2 | The Scarlet Cord | Joshua 2 | Night and crimson |
+| 3 | Crossing the Jordan | Joshua 3 | Awe, blue and gold |
+| 4 | Stones of Remembrance | Joshua 4 | Warm sunset |
+| 5 | Commander of the Lord's Army | Joshua 5:13-15 | Holy white |
+| 6 | The Walls of Jericho | Joshua 6 | Explosive gold and dust |
+| 7 | Achan's Sin | Joshua 7 | Dark, ash and blood red |
+| 8 | Ai Restored | Joshua 8 | Smoke and redemption |
+| 9 | Sun, Stand Still | Joshua 10:1-15 | Surreal sky |
+| 10 | Give Me This Mountain | Joshua 14:6-15 | Rugged and defiant |
+| 11 | Not One Promise Failed | Joshua 21:43-45 | Golden peace |
+| 12 | As for Me and My House | Joshua 24:14-15 | Covenant and closure |
+
+**Album-specific touches**
+- Each track's palette tints the interface while it plays.
+- The shofar is the recurring sound and visual motif: for example, a shofar
+  call when the case first opens.
+- Booklet "behind the song" pages draw on the scripture, story beat and
+  notes for each track (call-backs, the Hebrew "Chazak ve'ematz", historical
+  details).
+- Hidden extra: a secret page tied to the album's title, the name Joshua
+  shares with Yeshua.
+
+---
+
 ## 1. The experience
 
 1. **Shelf / format picker.** The album sits on a shelf in three editions.
@@ -111,12 +149,14 @@ approval before the next phase starts.
 
 ## 7. Decisions still open
 
-1. **Album details.** Title, artist name, and number of tracks, so the
-   placeholders match.
-2. **Booklet length.** For example, 12–16 CD pages.
-3. **Formats at launch.** All three, or launch with CD first and add the
-   others later?
-4. **Extra formats later?** For example MiniDisc, 8-track or a digital
+Settled: title, band, 12 tracks, booklet contents, and the three formats as
+written above.
+
+1. **Delivering files.** How the audio and artwork will get to the repo
+   (for example a shared Google Drive folder or download links).
+2. **Booklet length.** About 16–20 CD pages (cover, story, one page per
+   song, credits).
+3. **Extra formats later?** For example MiniDisc, 8-track or a digital
    "deluxe edition".
-5. **Audio effects.** Should crackle/hiss be on by default?
-6. **Sharing.** Should each track and booklet page have its own link to share?
+4. **Audio effects.** Should crackle/hiss be on by default?
+5. **Sharing.** Should each track and booklet page have its own link to share?
