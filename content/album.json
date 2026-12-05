@@ -44,7 +44,8 @@
       "audio": "audio/01-be-strong-and-courageous.mp3",
       "art": "art/track-01.jpg",
       "lyrics": "lyrics/01-be-strong-and-courageous.txt",
-      "sourceNote": "\"Chazak ve'ematz\" is the Hebrew for \"be strong and courageous.\" If Suno mangles it, swap in the English."
+      "sourceNote": "\"Chazak ve'ematz\" is the Hebrew for \"be strong and courageous.\" If Suno mangles it, swap in the English.",
+      "linerNote": "“Chazak ve’ematz” is Hebrew for “be strong and courageous.” God’s charge to Joshua at the Jordan becomes the album’s battle cry, and it returns in the final track."
     },
     {
       "number": 2,
@@ -63,7 +64,8 @@
       "audio": "audio/02-the-scarlet-cord.mp3",
       "art": "art/track-02.jpg",
       "lyrics": "lyrics/02-the-scarlet-cord.txt",
-      "sourceNote": "Rahab's lines are tagged [Female Vocal]. If Suno keeps the tenor throughout, add \"male and female duet vocals\" near the start of the style prompt."
+      "sourceNote": "Rahab's lines are tagged [Female Vocal]. If Suno keeps the tenor throughout, add \"male and female duet vocals\" near the start of the style prompt.",
+      "linerNote": "Rahab, a Canaanite woman, confesses “the Lord, He is God” and binds a scarlet cord in her window. Her voice and the tenor trade lines while the spies’ lives hang on her word."
     },
     {
       "number": 3,
@@ -82,7 +84,8 @@
       "audio": "audio/03-crossing-the-jordan.mp3",
       "art": "art/track-03.jpg",
       "lyrics": "lyrics/03-crossing-the-jordan.txt",
-      "sourceNote": "The second pre-chorus echoes track 1 (\"as I was with Moses\"), so the album's hook carries forward."
+      "sourceNote": "The second pre-chorus echoes track 1 (\"as I was with Moses\"), so the album's hook carries forward.",
+      "linerNote": "The river heaps up “very far away, at Adam,” and Israel crosses on dry ground. The second pre-chorus echoes track 1, “as I was with Moses,” carrying the album’s hook forward."
     },
     {
       "number": 4,
@@ -101,7 +104,8 @@
       "audio": "audio/04-stones-of-remembrance.mp3",
       "art": "art/track-04.jpg",
       "lyrics": "lyrics/04-stones-of-remembrance.txt",
-      "sourceNote": "The question \"What mean these stones?\" is now sung by a father in verse 2 and answered by the full adult male choir."
+      "sourceNote": "The question \"What mean these stones?\" is now sung by a father in verse 2 and answered by the full adult male choir.",
+      "linerNote": "“What mean these stones?” A father asks, and a choir of fathers answers: twelve stones from the riverbed, set up so every generation remembers."
     },
     {
       "number": 5,
@@ -120,7 +124,8 @@
       "audio": "audio/05-commander-of-the-lords-army.mp3",
       "art": "art/track-05.jpg",
       "lyrics": "lyrics/05-commander-of-the-lords-army.txt",
-      "sourceNote": "The command to remove the sandal echoes Moses at the burning bush (Exodus 3:5), which the second verse hints at."
+      "sourceNote": "The command to remove the sandal echoes Moses at the burning bush (Exodus 3:5), which the second verse hints at.",
+      "linerNote": "Before Jericho, Joshua meets a warrior with a drawn sword. “Take off your sandal” echoes Moses at the burning bush, and the album falls quiet on holy ground."
     },
     {
       "number": 6,
@@ -139,7 +144,8 @@
       "audio": "audio/06-the-walls-of-jericho.mp3",
       "art": "art/track-06.jpg",
       "lyrics": "lyrics/06-the-walls-of-jericho.txt",
-      "sourceNote": "Verse 3's warning about the devoted things sets up Achan's Sin in track 7. If Suno skips the silence before the shout, put [Break] or [Pause] on its own line in place of [Silence]."
+      "sourceNote": "Verse 3's warning about the devoted things sets up Achan's Sin in track 7. If Suno skips the silence before the shout, put [Break] or [Pause] on its own line in place of [Silence].",
+      "linerNote": "Seven days of silent marching, seven shofars, one shout. Verse 3’s warning about the devoted things sets up what comes next."
     },
     {
       "number": 7,
@@ -158,7 +164,8 @@
       "audio": "audio/07-achans-sin.mp3",
       "art": "art/track-07.jpg",
       "lyrics": "lyrics/07-achans-sin.txt",
-      "sourceNote": "The bridge's \"saw, coveted, took, hid\" follows Achan's own confession in 7:21. The last outro line borrows Hosea 2:15, where the Valley of Achor becomes \"a door of hope.\" That hands off to Ai Restored, and you can cut it if you want to stay strictly inside Joshua."
+      "sourceNote": "The bridge's \"saw, coveted, took, hid\" follows Achan's own confession in 7:21. The last outro line borrows Hosea 2:15, where the Valley of Achor becomes \"a door of hope.\" That hands off to Ai Restored, and you can cut it if you want to stay strictly inside Joshua.",
+      "linerNote": "“I saw, I coveted, I took, I hid”: Achan’s own confession (7:21) becomes the bridge. The last line borrows Hosea’s promise that the Valley of Achor will become “a door of hope.”"
     },
     {
       "number": 8,
@@ -177,7 +184,8 @@
       "audio": "audio/08-ai-restored.mp3",
       "art": "art/track-08.jpg",
       "lyrics": "lyrics/08-ai-restored.txt",
-      "sourceNote": "The intro repeats God's words from 1:9 and 8:1 (\"do not fear, do not be dismayed\"), which links this restoration back to track 1. The chorus opens with \"from the valley of trouble\" to answer track 7."
+      "sourceNote": "The intro repeats God's words from 1:9 and 8:1 (\"do not fear, do not be dismayed\"), which links this restoration back to track 1. The chorus opens with \"from the valley of trouble\" to answer track 7.",
+      "linerNote": "From the valley of trouble to victory. God’s words from 1:9 and 8:1, “do not fear, do not be dismayed,” open the song and tie this restoration back to the beginning."
     },
     {
       "number": 9,
@@ -196,7 +204,8 @@
       "audio": "audio/09-sun-stand-still.mp3",
       "art": "art/track-09.jpg",
       "lyrics": "lyrics/09-sun-stand-still.txt",
-      "sourceNote": "The gang chant in verse 1 names the five Amorite kings' cities from 10:5. If Suno stumbles on the names at 200 bpm, cut the line or slow it to half-time."
+      "sourceNote": "The gang chant in verse 1 names the five Amorite kings' cities from 10:5. If Suno stumbles on the names at 200 bpm, cut the line or slow it to half-time.",
+      "linerNote": "The album’s fastest track. The gang chant names the five Amorite kings’ cities from 10:5 as the sun stands still over Gibeon."
     },
     {
       "number": 10,
@@ -215,7 +224,8 @@
       "audio": "audio/10-give-me-this-mountain.mp3",
       "art": "art/track-10.jpg",
       "lyrics": "lyrics/10-give-me-this-mountain.txt",
-      "sourceNote": "Caleb sings the verses in a weathered, gritty voice, and the tenor and choir take the chorus. \"If the Lord is with me\" keeps Caleb's humble wording from 14:12."
+      "sourceNote": "Caleb sings the verses in a weathered, gritty voice, and the tenor and choir take the chorus. \"If the Lord is with me\" keeps Caleb's humble wording from 14:12.",
+      "linerNote": "Caleb at 85, as strong as the day Moses sent him: “Give me this mountain.” His voice is weathered, but he keeps his humble words, “if the Lord is with me.”"
     },
     {
       "number": 11,
@@ -234,7 +244,8 @@
       "audio": "audio/11-not-one-promise-failed.mp3",
       "art": "art/track-11.jpg",
       "lyrics": "lyrics/11-not-one-promise-failed.txt",
-      "sourceNote": "The passage is only three verses, so this song looks back over the whole album. Verse 2 and the bridge call back the Jordan, Jericho, Gibeon and Caleb. Verse 3 borrows Joshua 24:13 (cities not built, vines not planted)."
+      "sourceNote": "The passage is only three verses, so this song looks back over the whole album. Verse 2 and the bridge call back the Jordan, Jericho, Gibeon and Caleb. Verse 3 borrows Joshua 24:13 (cities not built, vines not planted).",
+      "linerNote": "Only three verses long, so the song looks back over the whole journey: the Jordan, Jericho, Gibeon and Caleb, and cities they did not build."
     },
     {
       "number": 12,
@@ -253,8 +264,28 @@
       "audio": "audio/12-as-for-me-and-my-house.mp3",
       "art": "art/track-12.jpg",
       "lyrics": "lyrics/12-as-for-me-and-my-house.txt",
-      "sourceNote": "The album ends where it began. The intro brings back the Hebrew chant from track 1, and the bridge reprises track 1's chorus. Verse 3 is the people's answer from 24:16-22, and the stone under the oak comes from 24:26-27."
+      "sourceNote": "The album ends where it began. The intro brings back the Hebrew chant from track 1, and the bridge reprises track 1's chorus. Verse 3 is the people's answer from 24:16-22, and the stone under the oak comes from 24:26-27.",
+      "linerNote": "The album ends where it began. The Hebrew chant from track 1 returns, the bridge reprises its chorus, and the people answer: “We will serve the Lord.”"
     }
   ],
-  "_notes": "sourceNote is the production note from the album doc (internal; not shown in the booklet as-is). Booklet liner notes are written separately."
+  "_notes": "sourceNote is the production note from the album doc (internal). linerNote is shown in the booklet. Edit credits and dedication freely.",
+  "credits": [
+    [
+      "Music & lyrics",
+      "JustJoshNAi"
+    ],
+    [
+      "Concept",
+      "The book of Joshua"
+    ],
+    [
+      "Music generated with",
+      "Suno"
+    ],
+    [
+      "Artwork",
+      "AI-generated, art-directed by JustJoshNAi"
+    ]
+  ],
+  "dedication": "“As for me and my house, we will serve the Lord.” — Joshua 24:15"
 }

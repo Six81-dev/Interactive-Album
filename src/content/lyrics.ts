@@ -22,13 +22,23 @@ export interface Lyrics {
 // Section tags that are instrumental, so the estimate leaves time for them.
 const INSTRUMENTAL = /solo|intro|outro|break|interlude|silence|pause|instrumental|shofar|swell|drums|march|build/i
 
+const rawCache = new Map<string, Promise<string>>()
+
+function fetchRaw(path: string) {
+  let p = rawCache.get(path)
+  if (!p) {
+    p = fetch(contentUrl(path)).then((r) => (r.ok ? r.text() : ''))
+    rawCache.set(path, p)
+  }
+  return p
+}
+
 export async function loadLyrics(track: Track, duration: number): Promise<Lyrics> {
-  const res = await fetch(contentUrl(track.lyrics))
-  const raw = res.ok ? await res.text() : ''
+  const raw = await fetchRaw(track.lyrics)
   const parsed = parse(raw)
   const lrcPath = track.lyrics.replace(/\.txt$/, '.lrc')
   if (await contentExists(lrcPath)) {
-    const lrc = await (await fetch(contentUrl(lrcPath))).text()
+    const lrc = await fetchRaw(lrcPath)
     applyLrc(parsed, lrc)
   } else {
     estimate(parsed, duration)
@@ -54,7 +64,8 @@ function parse(raw: string): Parsed {
       // Performance cues like [Choir] or [Female Vocal] modify the section
       // rather than start a new one; a structural tag starts a new section.
       if (/^(intro|verse|pre-chorus|chorus|bridge|outro|final chorus|guitar solo|key change|interlude|break|end)/i.test(name)) {
-        section = name
+        // Keep the structural name; drop production cues after a colon.
+        section = name.split(':')[0].trim()
       }
       if (INSTRUMENTAL.test(name)) gaps.push({ before: lines.length, weight: /solo/i.test(name) ? 6 : 2 })
       continue

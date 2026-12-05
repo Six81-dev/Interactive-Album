@@ -21,6 +21,7 @@ export interface Track {
   art: string
   lyrics: string
   sourceNote: string
+  linerNote: string
 }
 
 export interface Album {
@@ -35,6 +36,8 @@ export interface Album {
   back: string
   sides: { A: number[]; B: number[] }
   tracks: Track[]
+  credits: [string, string][]
+  dedication: string
 }
 
 /** Resolve a path inside content/ to a URL on the deployed site. */

@@ -4,7 +4,9 @@ import * as THREE from 'three/webgpu'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { useEngine } from '../audio/useEngine'
 import type { Album, Palette } from '../content/album'
-import { JewelCase } from '../formats/shared/JewelCase'
+import { CdEdition } from '../formats/cd/CdEdition'
+import { viewStore } from '../app/view'
+import { CameraRig } from './CameraRig'
 import { usePointerParallax } from '../input/parallax'
 import type { QualitySettings } from './quality'
 
@@ -46,42 +48,15 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
         return renderer
       }}
     >
-      <FitCamera />
+      <CameraRig />
       <Environment />
       <PaletteLights palette={palette} quality={quality} />
       <Parallax>
-        <JewelCase album={album} palette={palette} quality={quality} />
+        <CdEdition album={album} quality={quality} />
       </Parallax>
       {quality.shadows && <ShadowCatcher />}
     </Canvas>
   )
-}
-
-/**
- * Frames the case for any screen shape: leaves room for the title above and
- * the track list (beside it on wide screens, below it on phones).
- */
-function FitCamera() {
-  const { camera, size } = useThree()
-  useEffect(() => {
-    const cam = camera as THREE.PerspectiveCamera
-    const aspect = size.width / size.height
-    const portrait = aspect < 1
-    const tanHalf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))
-    // Fraction of the screen the case may fill.
-    const fillW = portrait ? 0.72 : 0.36
-    const fillH = portrait ? 0.3 : 0.52
-    const distW = 1.5 / (2 * tanHalf * aspect * fillW)
-    const distH = 1.3 / (2 * tanHalf * fillH)
-    const dist = Math.max(distW, distH)
-    const visibleH = 2 * tanHalf * dist
-    // Phones: case sits in the upper half, above lyrics and controls.
-    // Wide screens: centred between lyrics (left) and track list (right), above the player bar.
-    cam.position.set(0, portrait ? -visibleH * 0.17 : -visibleH * 0.04, dist)
-    cam.lookAt(cam.position.x, cam.position.y, 0)
-    cam.updateProjectionMatrix()
-  }, [camera, size])
-  return null
 }
 
 /** Soft studio reflections so glossy surfaces have something to reflect. */
@@ -152,11 +127,14 @@ function Parallax({ children }: { children: React.ReactNode }) {
     if (!g) return
     const t = state.clock.elapsedTime
     const k = 1 - Math.exp(-dt * 4)
-    const idleX = Math.sin(t * 0.35) * 0.04
-    const idleY = Math.sin(t * 0.27) * 0.08
-    g.rotation.x += (pointer.current.y * 0.25 + idleX - g.rotation.x) * k
-    g.rotation.y += (pointer.current.x * 0.45 + idleY - 0.18 - g.rotation.y) * k
-    g.position.y = Math.sin(t * 0.6) * 0.015
+    // Full sway when admiring the case; just a breath while reading or playing.
+    const hero = viewStore.get() === 'case'
+    const amt = hero ? 1 : viewStore.get() === 'booklet' ? 0.12 : 0.35
+    const idleX = Math.sin(t * 0.35) * 0.04 * amt
+    const idleY = Math.sin(t * 0.27) * 0.08 * amt
+    g.rotation.x += (pointer.current.y * 0.25 * amt + idleX - g.rotation.x) * k
+    g.rotation.y += (pointer.current.x * 0.45 * amt + idleY - (hero ? 0.18 : 0) - g.rotation.y) * k
+    g.position.y = Math.sin(t * 0.6) * 0.015 * amt
   })
   return <group ref={group}>{children}</group>
 }

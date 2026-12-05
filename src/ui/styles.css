@@ -192,9 +192,48 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
 }
 
 .debug {
-  position: absolute; top: 0.5rem; left: 0.5rem; margin: 0;
+  position: absolute; top: 0.5rem; right: 0.5rem; margin: 0; pointer-events: none !important;
   font: 0.7rem ui-monospace, monospace; color: #9f9; background: rgba(0, 0, 0, 0.6); padding: 0.4rem 0.6rem; border-radius: 6px;
 }
+
+/* ---------- View controls ---------- */
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.overlay > * { pointer-events: auto; }
+.overlay > .masthead, .overlay > .badge, .overlay > .hint { pointer-events: none; }
+
+.back {
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); left: 1rem;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font: 600 0.78rem var(--sans); letter-spacing: 0.04em;
+  padding: 0.45rem 0.9rem 0.45rem 0.65rem; border-radius: 999px; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.back span { font-size: 1.2rem; line-height: 0.8; }
+
+.hint {
+  position: absolute; left: 0; right: 0; top: 5.6rem; margin: 0; text-align: center;
+  font: 0.78rem var(--sans); letter-spacing: 0.06em; color: var(--muted);
+  animation: hint-in 1.2s 0.8s both;
+}
+@keyframes hint-in { from { opacity: 0; transform: translateY(-4px); } }
+.view-booklet .hint { top: auto; bottom: 10.4rem; }
+
+.booklet-controls {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 6.4rem;
+  display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; justify-content: center;
+  padding: 0.35rem 0.6rem; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--line);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font-family: var(--sans);
+}
+.booklet-controls .icon { width: 2.2rem; height: 2.2rem; font-size: 1.5rem; line-height: 1; }
+.booklet-controls .icon:disabled { opacity: 0.3; cursor: default; }
+.booklet-controls .pages { font-size: 0.75rem; color: var(--muted); min-width: 8.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.booklet-controls select.chip { appearance: none; background: transparent; color: var(--ink); max-width: 9rem; }
+.booklet-controls select option { color: #111; }
+
+.view-booklet .player { width: min(30rem, calc(100% - 2rem)); }
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
@@ -223,6 +262,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
   .now { left: 1rem; right: 1rem; bottom: calc(13.8rem + env(safe-area-inset-bottom)); }
   .now h2 { font-size: 1.15rem; }
   .debug { top: auto; bottom: 50%; }
+  .hint { top: 4.6rem; font-size: 0.7rem; padding: 0 1rem; }
+  .back { top: auto; bottom: auto; top: calc(max(1rem, env(safe-area-inset-top)) + 4.4rem); font-size: 0.7rem; }
+  .view-booklet .hint { bottom: calc(14rem + env(safe-area-inset-bottom)); }
+  .booklet-controls { bottom: calc(9.9rem + env(safe-area-inset-bottom)); width: calc(100% - 1.5rem); border-radius: 18px; }
+  .booklet-controls .pages { min-width: 7rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

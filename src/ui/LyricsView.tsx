@@ -1,42 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { useEngine, useEngineState } from '../audio/useEngine'
-import { lineAt, loadLyrics, type Lyrics } from '../content/lyrics'
+import { useEffect, useRef } from 'react'
+import { useEngine } from '../audio/useEngine'
+import { useLyricsState } from '../content/lyricsStore'
 
 // Live lyrics: the line being sung lights up and the view follows it.
-// In the booklet (phase 2+) the same data drives the printed lyric pages.
 
 export function LyricsView({ compact }: { compact: boolean }) {
   const engine = useEngine()
-  const { track, duration } = useEngineState()
-  const [lyrics, setLyrics] = useState<Lyrics | null>(null)
-  const [current, setCurrent] = useState(-1)
+  const { lyrics, line: current } = useLyricsState()
   const list = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    setLyrics(null)
-    setCurrent(-1)
-    loadLyrics(engine.trackInfo, duration || engine.deck.duration).then((l) => !cancelled && setLyrics(l))
-    return () => {
-      cancelled = true
-    }
-  }, [engine, track, duration])
-
-  useEffect(() => {
-    if (!lyrics) return
-    let raf = 0
-    let last = -2
-    const tick = () => {
-      const i = lineAt(lyrics, engine.time())
-      if (i !== last) {
-        last = i
-        setCurrent(i)
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [engine, lyrics])
 
   useEffect(() => {
     if (compact || current < 0) return
@@ -48,27 +19,29 @@ export function LyricsView({ compact }: { compact: boolean }) {
 
   if (compact) {
     const line = lyrics.lines[current]
-    const next = lyrics.lines[current + 1] ?? lyrics.lines[0]
+    const next = current < 0 ? lyrics.lines[0] : lyrics.lines[current + 1]
     return (
       <div className="lyrics compact" aria-live="polite">
         <p className="sung">{line ? line.text : ' '}</p>
-        <p className="upcoming">{current < 0 ? next?.text : lyrics.lines[current + 1]?.text ?? ' '}</p>
+        <p className="upcoming">{next ? next.text : ' '}</p>
       </div>
     )
   }
 
+  let i = -1
   return (
     <div className="lyrics full" ref={list}>
       {lyrics.sections.map((sec, si) => (
         <section key={si}>
           <h3>{sec.name}</h3>
           {sec.lines.map((l) => {
-            const i = lyrics.lines.indexOf(l)
+            i++
+            const idx = i
             return (
               <p
-                key={i}
-                data-i={i}
-                className={i === current ? 'sung' : i < current ? 'past' : undefined}
+                key={idx}
+                data-i={idx}
+                className={idx === current ? 'sung' : idx < current ? 'past' : undefined}
                 onClick={() => engine.seek(l.start)}
               >
                 {l.text}

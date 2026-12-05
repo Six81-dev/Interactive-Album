@@ -21,4 +21,4 @@ Every push to `main` builds and deploys to GitHub Pages.
 
 Useful URL options: `?debug` shows renderer and quality tier,
 `?tier=ultra|high|low` forces a quality tier, `?gl=webgl2` forces the WebGL2
-fallback.
+fallback, `?pages` shows every booklet page flat as a print proof.
