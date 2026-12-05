@@ -42,11 +42,9 @@ export const SCALE: Record<Format, number> = { cd: 1, vinyl: 2.5, cassette: 0.85
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
 
 function bookletFrame(read: THREE.Vector3, page: number): Frame {
-  const { turned, sheets, zoom } = bookletStore.get()
+  const { turned, sheets } = bookletStore.get()
   const closed = turned === 0 || turned === sheets
-  if (closed || zoom === 'spread') return { centre: read.clone(), w: closed ? page * 1.05 : page * 2.05, h: page * 1.05 }
-  const x = zoom === 'left' ? -page / 2 : page / 2
-  return { centre: read.clone().add(v(x, 0, 0)), w: page * 1.02, h: page * 1.02 }
+  return { centre: read.clone(), w: closed ? page * 1.05 : page * 2.05, h: page * 1.05 }
 }
 
 /** The shelf, high above the table, and where each edition stands on it. */

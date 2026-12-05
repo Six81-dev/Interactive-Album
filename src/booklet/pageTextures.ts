@@ -44,10 +44,13 @@ export class PageTextures {
     }
   }
 
-  /** Print the given pages at full resolution and drop others back to low. */
-  focus(pages: Set<number>) {
+  /**
+   * Print the given pages at full resolution and drop others back to low.
+   * `sharp` pages (the ones being read up close) get `sharpRes` instead.
+   */
+  focus(pages: Set<number>, sharp?: Set<number>, sharpRes = this.hiRes) {
     this.entries.forEach((e, i) => {
-      const want = pages.has(i) ? this.hiRes : LOW
+      const want = sharp?.has(i) ? Math.max(sharpRes, this.hiRes) : pages.has(i) ? this.hiRes : LOW
       if (e.res === want) return
       const next = this.make(i, want)
       next.highlight = e.highlight

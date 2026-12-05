@@ -5,6 +5,7 @@ import { bookletStore, useBooklet } from '../booklet/bookletStore'
 import type { Album } from '../content/album'
 import { formatStore, useFormat, type Format } from '../app/format'
 import { jcardStore, useJCard } from '../booklet/jcardStore'
+import { useZoomed } from '../booklet/zoomStore'
 import { bookletPages } from '../booklet/pages'
 import { jcardPanels, panelForTrack } from '../formats/cassette/textures'
 import { isTv } from '../scene/quality'
@@ -47,7 +48,7 @@ function hintFor(view: View, f: Format): string | undefined {
     case 'open':
       return `Tap the ${w.insert} to read it · tap the ${w.media} to play it`
     case 'booklet':
-      return f === 'cassette' ? 'Swipe or tap to unfold the card' : 'Drag or tap a page to turn it'
+      return f === 'cassette' ? 'Swipe or tap to unfold the card · double-tap or pinch to zoom' : 'Drag or tap a page to turn it · double-tap or pinch to zoom'
     case 'player':
       return f === 'vinyl' ? 'Lift the tonearm and drop it anywhere on the record' : undefined
   }
@@ -58,6 +59,8 @@ export function Overlay({ album, debug }: OverlayProps) {
   const s = useEngineState()
   const view = useView()
   const format = useFormat()
+  const zoomed = useZoomed()
+  const hint = view === 'booklet' && zoomed ? 'Drag to look around · double-tap to zoom out' : hintFor(view, format)
   const track = album.tracks.find((t) => t.number === s.track) ?? album.tracks[0]
   const showDebug = new URLSearchParams(location.search).has('debug')
   const compact = useCompact()
@@ -133,7 +136,7 @@ export function Overlay({ album, debug }: OverlayProps) {
 
       {reading && (format === 'cassette' ? <JCardControls album={album} /> : <BookletControls album={album} />)}
 
-      {hintFor(view, format) && <p className="hint">{hintFor(view, format)}</p>}
+      {hint && <p className="hint">{hint}</p>}
 
       <PlayerBar />
 
@@ -169,9 +172,6 @@ function BookletControls({ album }: { album: Album }) {
       </span>
       <button className="icon" onClick={bookletStore.next} disabled={b.target >= b.sheets} aria-label="Next page">
         ›
-      </button>
-      <button className="chip" onClick={bookletStore.cycleZoom} aria-label="Zoom">
-        {b.zoom === 'spread' ? 'Zoom' : b.zoom === 'left' ? 'Left page' : 'Right page'}
       </button>
       <select
         className="chip"

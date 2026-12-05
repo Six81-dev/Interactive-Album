@@ -5,6 +5,7 @@ import type { Album } from '../content/album'
 import { lyricsStore } from '../content/lyricsStore'
 import type { QualitySettings } from '../scene/quality'
 import { bookletStore } from './bookletStore'
+import { zoomStore } from './zoomStore'
 import { createSheetGeometry, curlSheet, flattenSheet } from './curl'
 import { PageTextures } from './pageTextures'
 import { printMaterial } from './print'
@@ -92,16 +93,30 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     [sheets],
   )
 
-  // Print the open spread (and the pages either side of it) at full resolution.
+  // Print the open spread (and the pages either side of it) at full
+  // resolution; zoomed in, the open spread prints sharper still.
+  const zoomRes = quality.tier === 'ultra' ? 3072 : quality.tier === 'high' ? 2560 : 2048
   useEffect(() => {
-    const focus = (t: number) => {
+    const focus = () => {
+      const t = bookletStore.get().turned
       const set = new Set<number>()
       for (let p = 2 * t - 3; p <= 2 * t + 2; p++) if (p >= 0 && p < pages.length) set.add(p)
-      textures.focus(set)
+      const sharp = zoomStore.zoomed() ? new Set([2 * t - 1, 2 * t].filter((p) => p >= 0 && p < pages.length)) : undefined
+      textures.focus(set, sharp, zoomRes)
     }
-    focus(bookletStore.get().turned)
-    return bookletStore.subscribe(() => focus(bookletStore.get().turned))
-  }, [pages, textures])
+    focus()
+    let zoomed = zoomStore.zoomed()
+    const a = bookletStore.subscribe(focus)
+    const b = zoomStore.subscribe(() => {
+      if (zoomStore.zoomed() === zoomed) return
+      zoomed = zoomStore.zoomed()
+      focus()
+    })
+    return () => {
+      a()
+      b()
+    }
+  }, [pages, textures, zoomRes])
 
   // Light the line being sung on the playing song's lyrics page.
   useEffect(() => {
@@ -202,7 +217,8 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
   }
 
   const onDown = (e: ThreeEvent<PointerEvent>) => {
-    if (!interactive) return
+    // Zoomed in, a drag moves the view instead (see ReaderGestures).
+    if (!interactive || zoomStore.zoomed()) return
     e.stopPropagation()
     ;(e.target as Element | null)?.setPointerCapture?.(e.pointerId)
     // A page still settling is snapped into place so the new gesture wins.
@@ -225,6 +241,12 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     const a = anim.current
     if (!a || !a.dragging) return
+    // A second finger means a pinch: let the page fall back.
+    if (zoomStore.get().live) {
+      a.dragging = false
+      a.target = a.startP === 0 ? 0 : 1
+      return
+    }
     const { x } = toLocal(e)
     if (Math.abs(x - a.startX) > 0.02) a.moved = true
     const p = Math.min(1, Math.max(0, a.startP + (a.startX - x) / (PAGE * 1.6)))
@@ -252,10 +274,11 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     if (!a || !a.dragging) return
     a.dragging = false
     if (!a.moved) {
-      // A tap turns the page in the direction of the side tapped.
-      a.target = a.startP === 0 ? 1 : 0
-      a.vel = a.startP === 0 ? 1.5 : -1.5
-      a.moved = true
+      // A tap turns the page toward the side tapped, unless it turns out to
+      // be the first half of a double tap (which zooms instead).
+      const forward = a.startP === 0
+      a.target = forward ? 0 : 1
+      zoomStore.deferTap(() => (forward ? bookletStore.next() : bookletStore.prev()))
       return
     }
     if (a.vel > 1.2) a.target = 1

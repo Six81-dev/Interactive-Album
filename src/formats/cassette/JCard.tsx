@@ -2,6 +2,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import { jcardStore } from '../../booklet/jcardStore'
+import { zoomStore } from '../../booklet/zoomStore'
 import { bookletPages } from '../../booklet/pages'
 import type { Album } from '../../content/album'
 import { lyricsStore } from '../../content/lyricsStore'
@@ -97,18 +98,28 @@ export function JCard({ album, quality, interactive }: JCardProps) {
     const update = () => {
       const { panel } = jcardStore.get()
       const { track, line } = lyricsStore.get()
+      const close = zoomStore.zoomed()
       prints.forEach((p, i) => {
         const near = interactive && Math.abs(i - panel) <= 1
         const lit = p.specs.some((s) => s.kind === 'trackLyrics' && s.track.number === track) ? line : -1
-        reprint(i, near ? hiW : LOW, near ? lit : -1)
+        // Zoomed in, the panel being read prints at twice the detail.
+        const res = near ? (close && i === panel ? hiW * 2 : hiW) : LOW
+        reprint(i, res, near ? lit : -1)
       })
     }
     update()
     const a = jcardStore.subscribe(update)
     const b = lyricsStore.subscribe(update)
+    let zoomed = zoomStore.zoomed()
+    const c = zoomStore.subscribe(() => {
+      if (zoomStore.zoomed() === zoomed) return
+      zoomed = zoomStore.zoomed()
+      update()
+    })
     return () => {
       a()
       b()
+      c()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prints, panels.length, interactive, hiW])
@@ -134,20 +145,22 @@ export function JCard({ album, quality, interactive }: JCardProps) {
   // Swipe or tap to unfold and fold.
   const gesture = useRef<{ x: number; t: number } | null>(null)
   const onDown = (e: ThreeEvent<PointerEvent>) => {
-    if (!interactive) return
+    // Zoomed in, a drag moves the view instead (see ReaderGestures).
+    if (!interactive || zoomStore.zoomed()) return
     e.stopPropagation()
     gesture.current = { x: e.clientX, t: performance.now() }
   }
   const onUp = (e: ThreeEvent<PointerEvent>) => {
     const g = gesture.current
     gesture.current = null
-    if (!interactive || !g) return
+    if (!interactive || !g || zoomStore.get().live) return
     e.stopPropagation()
     const dx = e.clientX - g.x
     if (Math.abs(dx) > 30) return dx < 0 ? jcardStore.next() : jcardStore.prev()
-    // A tap: right of centre goes on, left goes back.
-    if (e.clientX > innerWidth / 2) jcardStore.next()
-    else jcardStore.prev()
+    // A tap: right of centre goes on, left goes back (unless it is the first
+    // half of a double tap, which zooms).
+    const forward = e.clientX > innerWidth / 2
+    zoomStore.deferTap(() => (forward ? jcardStore.next() : jcardStore.prev()))
   }
 
   // Nested hinge chain: each panel hangs off the previous panel's right edge.

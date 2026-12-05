@@ -3,7 +3,8 @@ import { useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import { formatStore } from '../app/format'
 import { viewStore, type View } from '../app/view'
-import { frameFor } from '../formats/layout'
+import { frameFor, type Frame } from '../formats/layout'
+import { zoomStore } from '../booklet/zoomStore'
 
 // Frames whatever the current view is about, for any screen shape, and glides
 // between views like a hand-held camera rather than cutting.
@@ -22,6 +23,27 @@ function fill(view: View, portrait: boolean) {
   return { w: 0.36, h: 0.52, lift: 0.04 }
 }
 
+/** The frame the camera aims for, including the reader's zoom. */
+export function targetFrame(): Frame {
+  const view = viewStore.get()
+  const f = frameFor(formatStore.get(), view)
+  if (view !== 'booklet') return f
+  const z = zoomStore.get()
+  return { centre: f.centre.clone().add(new THREE.Vector3(z.x, z.y, 0)), w: f.w / z.scale, h: f.h / z.scale }
+}
+
+/** Where the camera goes to show a frame, and how much of the world it sees there. */
+export function viewFor(f: Frame, view: View, width: number, height: number, fov: number) {
+  const aspect = width / height
+  const k = fill(view, aspect < 1)
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov / 2))
+  const dist = Math.max(f.w / (2 * tanHalf * aspect * k.w), f.h / (2 * tanHalf * k.h))
+  const visibleH = 2 * tanHalf * dist
+  const target = f.centre.clone()
+  target.y -= visibleH * k.lift
+  return { target, dist, visibleH, visibleW: visibleH * aspect }
+}
+
 export function CameraRig() {
   const { camera, size } = useThree()
   const look = useRef(new THREE.Vector3())
@@ -31,18 +53,12 @@ export function CameraRig() {
     const dt = Math.min(dtRaw, 0.1)
     const cam = camera as THREE.PerspectiveCamera
     const view = viewStore.get()
-    const aspect = size.width / size.height
-    const portrait = aspect < 1
-    const f = frameFor(formatStore.get(), view)
-    const k = fill(view, portrait)
-    const tanHalf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))
-    const dist = Math.max(f.w / (2 * tanHalf * aspect * k.w), f.h / (2 * tanHalf * k.h))
-    const visibleH = 2 * tanHalf * dist
-    const target = f.centre.clone()
-    target.y -= visibleH * k.lift
+    const { target, dist } = viewFor(targetFrame(), view, size.width, size.height, cam.fov)
     const pos = target.clone().add(new THREE.Vector3(0, 0, dist))
 
-    const t = first.current ? 1 : 1 - Math.exp(-dt * 3.2)
+    // Glide between views; follow fingers closely while pinching or panning.
+    const rate = zoomStore.get().live ? 16 : view === 'booklet' ? 5 : 3.2
+    const t = first.current ? 1 : 1 - Math.exp(-dt * rate)
     first.current = false
     cam.position.lerp(pos, t)
     look.current.lerp(target, t)
