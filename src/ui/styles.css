@@ -287,3 +287,29 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
   animation: flip-pulse 2.4s ease-in-out infinite;
 }
 @keyframes flip-pulse { 50% { background: color-mix(in oklab, var(--primary) 36%, transparent); } }
+
+/* ---- Hidden page ---- */
+.masthead h1 { pointer-events: auto; cursor: default; -webkit-tap-highlight-color: transparent; user-select: none; }
+.namesake {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(circle at 50% 40%, rgba(34,24,12,0.96), rgba(4,3,2,0.99));
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); overflow: auto;
+  animation: namesake-in 0.8s ease both;
+}
+.namesake article {
+  max-width: 34rem; text-align: center; color: #efe4cc;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.55;
+}
+.namesake h2 { font-family: 'Cinzel', serif; font-size: clamp(2rem, 6vw, 3.4rem); margin: 0.2em 0 0; letter-spacing: 0.12em; display: grid; gap: 0.1em; }
+.namesake h2 span { font-family: 'Times New Roman', serif; letter-spacing: 0; color: #c9a55a; font-size: 0.9em; }
+.namesake .label { letter-spacing: 0.3em; text-transform: uppercase; font-size: 0.7rem; color: #c9a55a; font-family: 'Barlow Condensed', sans-serif; }
+.namesake .gloss { font-style: italic; font-size: 1.5rem; margin-top: 0; color: #fff6e0; }
+@keyframes namesake-in { from { opacity: 0; transform: scale(1.04); } }
+
+/* ---- TV lean-back mode ---- */
+.overlay.tv { font-size: 1.25rem; }
+.overlay.tv button:focus-visible, .overlay.tv select:focus-visible { outline: 4px solid var(--primary); outline-offset: 4px; }
+.overlay.tv .hint { font-size: 1rem; }
+.overlay > * { transition: opacity 0.8s ease; }
+.overlay.idle > *:not(.masthead):not(.namesake) { opacity: 0; }
+.overlay.idle { cursor: none; }

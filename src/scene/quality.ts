@@ -37,3 +37,10 @@ export function detectTier(): Tier {
 export function qualityFor(tier: Tier): QualitySettings {
   return SETTINGS[tier]
 }
+
+/** Television browsers (or ?tv): lean-back layout for a remote control. */
+export function isTv() {
+  if (typeof navigator === 'undefined') return false
+  if (new URLSearchParams(location.search).has('tv')) return true
+  return /SMART-TV|SmartTV|Tizen|Web0S|webOS|AFT[A-Z]|CrKey|BRAVIA|Roku|GoogleTV|Android TV/i.test(navigator.userAgent)
+}

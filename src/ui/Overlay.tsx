@@ -7,6 +7,7 @@ import { formatStore, useFormat, type Format } from '../app/format'
 import { jcardStore, useJCard } from '../booklet/jcardStore'
 import { bookletPages } from '../booklet/pages'
 import { jcardPanels, panelForTrack } from '../formats/cassette/textures'
+import { isTv } from '../scene/quality'
 import { LyricsView } from './LyricsView'
 import { PlayerBar } from './PlayerBar'
 
@@ -63,12 +64,28 @@ export function Overlay({ album, debug }: OverlayProps) {
   const reading = view === 'booklet'
   const browsing = view === 'shelf'
   useKeys()
+  const tv = useMemo(isTv, [])
+  const idle = useIdle(tv && (view === 'player' || view === 'case'), 7000)
+
+  // Seven times round, like Jericho, and the hidden page opens.
+  const [secret, setSecret] = useState(false)
+  const taps = useMemo(() => ({ n: 0, t: 0 }), [])
+  const onTitleTap = () => {
+    const now = performance.now()
+    taps.n = now - taps.t < 1500 ? taps.n + 1 : 1
+    taps.t = now
+    if (taps.n >= 7) {
+      taps.n = 0
+      setSecret(true)
+    }
+  }
 
   return (
-    <div className={`overlay view-${view}`}>
+    <div className={`overlay view-${view}${tv ? ' tv' : ''}${idle ? ' idle' : ''}`}>
+      {secret && <Namesake onClose={() => setSecret(false)} />}
       <header className="masthead">
         <p className="artist">{album.artist}</p>
-        <h1>{album.title}</h1>
+        <h1 onClick={onTitleTap}>{album.title}</h1>
       </header>
 
       {backFor(view, format) && (
@@ -203,6 +220,66 @@ function JCardControls({ album }: { album: Album }) {
       </select>
     </div>
   )
+}
+
+/** The hidden page: what the album's title means. */
+function Namesake({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'Enter') && onClose()
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="namesake" role="dialog" aria-modal="true" aria-label="Know thy namesake" onClick={onClose}>
+      <article onClick={(e) => e.stopPropagation()}>
+        <p className="label">Hidden track · the name</p>
+        <h2>
+          <span lang="he" dir="rtl">
+            יְהוֹשֻׁעַ
+          </span>
+          Yehoshua
+        </h2>
+        <p className="gloss">“The LORD saves”</p>
+        <p>
+          Moses renamed his servant Hoshea son of Nun: <em>Yehoshua</em> (Numbers 13:16). After the exile the name was
+          spoken <em>Yeshua</em> (Nehemiah 8:17). In Greek it became <em>Iēsous</em>, and in English, Jesus. Hebrews 4:8
+          uses that same name for Joshua himself.
+        </p>
+        <p>
+          Twelve songs follow the first man to carry the name across the Jordan. The title points to the one who carried it
+          after him.
+        </p>
+        <button className="chip" onClick={onClose} autoFocus>
+          Close
+        </button>
+      </article>
+    </div>
+  )
+}
+
+/** True after `ms` without input, while `active`. */
+function useIdle(active: boolean, ms: number) {
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if (!active) {
+      setIdle(false)
+      return
+    }
+    let id = 0
+    const wake = () => {
+      setIdle(false)
+      clearTimeout(id)
+      id = window.setTimeout(() => setIdle(true), ms)
+    }
+    wake()
+    const evs = ['keydown', 'pointermove', 'pointerdown', 'wheel']
+    evs.forEach((e) => addEventListener(e, wake, { passive: true }))
+    return () => {
+      clearTimeout(id)
+      evs.forEach((e) => removeEventListener(e, wake))
+    }
+  }, [active, ms])
+  return idle
 }
 
 /** Keyboard and TV-remote shortcuts. */

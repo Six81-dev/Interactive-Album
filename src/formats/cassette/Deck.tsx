@@ -5,6 +5,7 @@ import { viewStore } from '../../app/view'
 import { useEngine } from '../../audio/useEngine'
 import type { Album } from '../../content/album'
 import { ease } from '../../scene/pose'
+import { play } from '../../audio/foley'
 import { roundedSlab } from '../cd/JewelCase'
 import { Counter, DECK, makeFaceplate, makeKeyLegend, makeMeterFace } from './textures'
 
@@ -128,6 +129,7 @@ export const Deck = forwardRef<THREE.Object3D, DeckProps>(function Deck({ album,
   const onKeyDown = (id: KeyId) => (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     press.current[id] = 1
+    play('clunk')
     if (id !== 'ff' && id !== 'rew') {
       act(id)
       return

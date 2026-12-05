@@ -10,6 +10,7 @@ import { CassetteEdition } from '../formats/cassette/CassetteEdition'
 import { VinylEdition } from '../formats/vinyl/VinylEdition'
 import { SCALE, SLOTS } from '../formats/layout'
 import { Shelf } from './Shelf'
+import { Dust } from './Dust'
 import type { Format } from '../app/format'
 import { viewStore } from '../app/view'
 import { CameraRig } from './CameraRig'
@@ -58,6 +59,7 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
       <Environment />
       <PaletteLights palette={palette} quality={quality} />
       <Shelf album={album} quality={quality} />
+      {quality.tier !== 'low' && <Dust />}
       <Edition album={album} quality={quality} />
     </Canvas>
   )

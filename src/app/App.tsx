@@ -6,6 +6,7 @@ import { useFormat } from './format'
 import type { Album } from '../content/album'
 import { Stage, type RendererInfo } from '../scene/Stage'
 import { detectTier, qualityFor, type QualitySettings } from '../scene/quality'
+import { Foley } from '../ui/Foley'
 import { LyricsClock } from '../ui/LyricsClock'
 import { Overlay } from '../ui/Overlay'
 import { appMachine } from './machine'
@@ -59,6 +60,7 @@ function Shell({ album, quality }: { album: Album; quality: QualitySettings }) {
       style={{ '--primary': p.primary, '--secondary': p.secondary, '--shadow': p.shadow } as React.CSSProperties}
     >
       <LyricsClock />
+      <Foley />
       <Stage album={album} palette={p} quality={quality} onRendererReady={setRenderer} />
       <Overlay album={album} debug={{ tier: quality.tier, backend: renderer?.backend ?? '…' }} />
     </div>

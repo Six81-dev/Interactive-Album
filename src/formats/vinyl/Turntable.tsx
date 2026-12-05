@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu'
 import { useEngine } from '../../audio/useEngine'
 import type { Album } from '../../content/album'
 import { ease } from '../../scene/pose'
+import { play } from '../../audio/foley'
 import { roundedSlab } from '../cd/JewelCase'
 import { makeBadge, makeStrobe, makeWalnut, progressAt, radiusAt, REC, sideLayout } from './textures'
 
@@ -190,7 +191,9 @@ export const Turntable = forwardRef<THREE.Object3D, TurntableProps>(function Tur
     // Tracking a groove is a crawl; travelling is a swing.
     a.angle = Math.abs(target - a.angle) < 0.004 && !d ? target : ease(a.angle, target, dt, d ? 14 : 4.5)
     const down = !d && r != null && engine.getSnapshot().playing && Math.abs(target - a.angle) < 0.01
+    const was = a.lift
     a.lift = ease(a.lift, down ? 0 : 1, dt, down ? 7 : 9)
+    if (was > 0.08 && a.lift <= 0.08) play('needle')
     if (arm.current) arm.current.rotation.z = a.angle
     if (lifter.current) lifter.current.rotation.y = -0.055 * a.lift
     if (platter.current) platter.current.rotation.z = -(spin.current ?? 0)
