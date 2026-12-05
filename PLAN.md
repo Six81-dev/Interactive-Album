@@ -147,16 +147,21 @@ approval before the next phase starts.
 | **7. Your content** | Swap in your music, art, lyrics, notes and photos; final tuning |
 | **8. Quality pass** | Performance on real devices, accessibility (keyboard, screen reader, reduced motion), code review |
 
-## 7. Decisions still open
+## 7. Decisions
 
-Settled: title, band, 12 tracks, booklet contents, and the three formats as
-written above.
+- **Formats:** vinyl, cassette and CD only; no others planned.
+- **Booklet length:** as many pages as the content needs.
+- **Crackle/hiss:** on by default, with a switch to turn it off.
+- **Sharing:** one link for the album; no links to individual tracks or pages.
+- **Files:** uploaded straight to `content/` in this repo (see
+  `content/README.md`).
 
-1. **Delivering files.** How the audio and artwork will get to the repo
-   (for example a shared Google Drive folder or download links).
-2. **Booklet length.** About 16–20 CD pages (cover, story, one page per
-   song, credits).
-3. **Extra formats later?** For example MiniDisc, 8-track or a digital
-   "deluxe edition".
-4. **Audio effects.** Should crackle/hiss be on by default?
-5. **Sharing.** Should each track and booklet page have its own link to share?
+### TV and streaming devices
+
+- **TV mode** in the web app: works with arrow keys and TV remotes, larger
+  layout for viewing from a sofa, and a lean-back mode that turns booklet
+  pages automatically in time with the music.
+- Reaches TVs by casting or mirroring (AirPlay, Google Cast, Miracast) or a
+  TV's own web browser (Fire TV, Android/Google TV, Samsung, LG).
+- **Optional later:** a native Roku channel (simplified 2D version) as a
+  separate project.
