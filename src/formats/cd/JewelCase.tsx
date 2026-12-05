@@ -109,7 +109,9 @@ export const JewelCase = forwardRef<THREE.Group, JewelCaseProps>(function JewelC
         <group ref={lidRef}>
           <group position={[-HINGE_X, 0, -0.02]}>
             <mesh geometry={geo.lid} material={mats.lid} position={[0, 0, 0.0425]} castShadow={quality.shadows} renderOrder={3} />
-            <group position={[0, 0, 0.031]}>{lidContents}</group>
+            {/* The booklet rests just behind the clear lid (inner face at 0.035),
+                with its full thickness of pages clear of the plastic. */}
+            <group position={[0, 0, 0.019]}>{lidContents}</group>
           </group>
         </group>
       </group>

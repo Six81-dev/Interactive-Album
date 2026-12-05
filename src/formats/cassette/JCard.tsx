@@ -137,8 +137,9 @@ export function JCard({ album, quality, interactive }: JCardProps) {
       // Alternate fold direction so the card zig-zags.
       const folded = (k % 2 ? 1 : -1) * Math.PI * 0.985
       h.rotation.y = folded * (1 - f * f * (3 - 2 * f))
-      // Hide panels buried deep in the fold.
-      h.visible = unfold.current > k - 2.5
+      // Panels still folded flat behind the last one would lie almost on top
+      // of it and flicker through, so they appear only once they start to open.
+      h.visible = unfold.current > k - 1 + 0.002
     })
   })
 

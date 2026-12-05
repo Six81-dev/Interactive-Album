@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import { formatStore } from '../app/format'
 import { viewStore, type View } from '../app/view'
-import { frameFor, type Frame } from '../formats/layout'
+import { frameFor, SCALE, type Frame } from '../formats/layout'
 import { zoomStore } from '../booklet/zoomStore'
 
 // Frames whatever the current view is about, for any screen shape, and glides
@@ -63,6 +63,20 @@ export function CameraRig() {
     cam.position.lerp(pos, t)
     look.current.lerp(target, t)
     cam.lookAt(look.current)
+
+    // Fit the depth range snugly around what is on screen. Phone GPUs have
+    // little depth precision to spare, and a near plane far too close to the
+    // camera spends it all there, leaving thin layers (pages, sleeves, lids)
+    // to flicker through each other.
+    const d = cam.position.distanceTo(look.current)
+    const sc = SCALE[formatStore.get()]
+    const near = Math.max(0.05, d * 0.3)
+    const far = d + 4 * sc + 4
+    if (Math.abs(cam.near - near) > near * 0.02 || Math.abs(cam.far - far) > far * 0.02) {
+      cam.near = near
+      cam.far = far
+      cam.updateProjectionMatrix()
+    }
   })
 
   return null

@@ -239,9 +239,27 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     if (cur) progress = cur.startP === 0 ? cur.sheet + cur.p : cur.sheet + cur.p
     const g = inner.current
     if (g) {
+      const prog = (k: number) => (closing.current ? closing.current.now[k] : cur && cur.sheet === k ? cur.p : k < turned.current ? 1 : 0)
+      // Only the pages that can be seen are drawn: the one turning, the top
+      // page of each pile, and the bottom one where the pile is thick enough
+      // to show an edge. Pages buried under others are skipped, so they can
+      // never flicker through the page on top.
+      let rTop = n, rBot = -1, lTop = -1, lBot = n
+      for (let k = 0; k < n; k++) {
+        const p = prog(k)
+        if (p <= 0) {
+          rTop = Math.min(rTop, k)
+          rBot = Math.max(rBot, k)
+        } else if (p >= 1) {
+          lTop = Math.max(lTop, k)
+          lBot = Math.min(lBot, k)
+        }
+      }
       g.children.forEach((child, k) => {
         if (k >= n) return
-        const p = closing.current ? closing.current.now[k] : cur && cur.sheet === k ? cur.p : k < turned.current ? 1 : 0
+        const p = prog(k)
+        child.visible =
+          (p > 0 && p < 1) || k === rTop || k === lTop || (k === rBot && rBot - rTop >= 4) || (k === lBot && lTop - lBot >= 4)
         const right = (n - k) * EPS
         const left = k * EPS
         child.position.z = right * (1 - p) + left * p + (cur && cur.sheet === k ? 0.004 : 0)

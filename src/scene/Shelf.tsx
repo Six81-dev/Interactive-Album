@@ -129,7 +129,7 @@ export function Shelf({ album, quality }: { album: Album; quality: QualitySettin
       </mesh>
       {ORDER.map((f, i) => (
         <group key={f}>
-          <mesh position={[SLOTS[f].x, SHELF_PLANK - 0.07, 0.552]} material={mats.plaques[i]}>
+          <mesh position={[SLOTS[f].x, SHELF_PLANK - 0.07, 0.556]} material={mats.plaques[i]}>
             <planeGeometry args={[Math.min(1.5, SIZE[f][0] + 0.5), Math.min(1.5, SIZE[f][0] + 0.5) * (160 / 768)]} />
           </mesh>
           <StandIn album={album} format={f} res={res} hidden={f === current} shadows={quality.shadows} />
@@ -182,7 +182,7 @@ function StandIn({ album, format, res, hidden, shadows }: { album: Album; format
           <boxGeometry args={[w, h, d]} />
         </mesh>
         {cover && (
-          <mesh material={mats.face} position={[face[2], 0, d / 2 + 0.002]}>
+          <mesh material={mats.face} position={[face[2], 0, d / 2 + 0.004]}>
             <planeGeometry args={[face[0], face[1]]} />
           </mesh>
         )}
