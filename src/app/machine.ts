@@ -2,18 +2,18 @@ import { assign, fromPromise, setup } from 'xstate'
 import { loadAlbum, type Album } from '../content/album'
 
 // Top-level app state. Later phases add the shelf, unboxing, booklet and
-// player states described in ARCHITECTURE.md §9; the shape is set up here.
+// player states described in ARCHITECTURE.md §9.
 export const appMachine = setup({
   types: {
-    context: {} as { album: Album | null; selected: number; error: string | null },
-    events: {} as { type: 'SELECT_TRACK'; number: number } | { type: 'RETRY' },
+    context: {} as { album: Album | null; error: string | null },
+    events: {} as { type: 'RETRY' },
   },
   actors: {
     loadAlbum: fromPromise(() => loadAlbum()),
   },
 }).createMachine({
   id: 'app',
-  context: { album: null, selected: 1, error: null },
+  context: { album: null, error: null },
   initial: 'loading',
   states: {
     loading: {
@@ -26,13 +26,7 @@ export const appMachine = setup({
         },
       },
     },
-    ready: {
-      on: {
-        SELECT_TRACK: { actions: assign({ selected: ({ event }) => event.number }) },
-      },
-    },
-    failed: {
-      on: { RETRY: 'loading' },
-    },
+    ready: {},
+    failed: { on: { RETRY: 'loading' } },
   },
 })

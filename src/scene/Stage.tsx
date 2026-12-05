@@ -2,6 +2,7 @@ import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { useEngine } from '../audio/useEngine'
 import type { Album, Palette } from '../content/album'
 import { JewelCase } from '../formats/shared/JewelCase'
 import { usePointerParallax } from '../input/parallax'
@@ -68,14 +69,15 @@ function FitCamera() {
     const portrait = aspect < 1
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))
     // Fraction of the screen the case may fill.
-    const fillW = portrait ? 0.82 : 0.42
-    const fillH = portrait ? 0.4 : 0.62
+    const fillW = portrait ? 0.72 : 0.36
+    const fillH = portrait ? 0.3 : 0.52
     const distW = 1.5 / (2 * tanHalf * aspect * fillW)
     const distH = 1.3 / (2 * tanHalf * fillH)
     const dist = Math.max(distW, distH)
     const visibleH = 2 * tanHalf * dist
-    // Nudge the case up on phones (track list below) and left on wide screens (track list right).
-    cam.position.set(portrait ? 0 : visibleH * aspect * 0.08, portrait ? -visibleH * 0.04 : 0, dist)
+    // Phones: case sits in the upper half, above lyrics and controls.
+    // Wide screens: centred between lyrics (left) and track list (right), above the player bar.
+    cam.position.set(0, portrait ? -visibleH * 0.17 : -visibleH * 0.04, dist)
     cam.lookAt(cam.position.x, cam.position.y, 0)
     cam.updateProjectionMatrix()
   }, [camera, size])
@@ -99,8 +101,12 @@ function Environment() {
   return null
 }
 
-/** Key and rim lights that ease toward the selected track's palette. */
+/**
+ * Key and rim lights that ease toward the current track's palette, and swell
+ * gently with the music (bass lifts the key, treble the rim).
+ */
 function PaletteLights({ palette, quality }: { palette: Palette; quality: QualitySettings }) {
+  const engine = useEngine()
   const key = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.PointLight>(null)
   const target = useRef({ key: new THREE.Color(), rim: new THREE.Color() })
@@ -115,6 +121,9 @@ function PaletteLights({ palette, quality }: { palette: Palette; quality: Qualit
     const k = 1 - Math.exp(-dt * 2.5)
     key.current?.color.lerp(target.current.key, k)
     rim.current?.color.lerp(target.current.rim, k)
+    const lv = engine.readLevels()
+    if (key.current) key.current.intensity = 2.4 + lv.bass * 1.2
+    if (rim.current) rim.current.intensity = 6 + lv.treble * 10
   })
 
   return (
