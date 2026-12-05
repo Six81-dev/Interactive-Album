@@ -1,0 +1,260 @@
+{
+  "title": "Know Thy Namesake",
+  "artist": "JustJoshNAi",
+  "genre": "Symphonic power metal",
+  "year": 2026,
+  "description": "Twelve tracks walk through the book of Joshua in order, from God's charge at the Jordan to Joshua's final \"as for me and my house.\" The sound is blistering, fast symphonic power metal: layered vocals, choir, full orchestra, and crescendos that land like a conquest.",
+  "arc": "Commission, faith, crossing, remembrance, holy ground, victory, failure, restoration, miracle, inheritance, promise kept, covenant choice.",
+  "motifs": "The shofar (trumpets of Jericho), the phrase \"be strong and courageous,\" and the faithfulness of God's promises.",
+  "cover": "art/cover.jpg",
+  "back": "art/back.jpg",
+  "sides": {
+    "A": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "B": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "tracks": [
+    {
+      "number": 1,
+      "id": "01-be-strong-and-courageous",
+      "title": "Be Strong and Courageous",
+      "scripture": "Joshua 1:1-9",
+      "story": "God commissions Joshua after Moses dies",
+      "bpm": 180,
+      "mood": "Triumphant, major",
+      "palette": {
+        "name": "Dawn gold",
+        "primary": "#f2b84b",
+        "secondary": "#7fa7c9",
+        "shadow": "#2a1d10"
+      },
+      "audio": "audio/01-be-strong-and-courageous.mp3",
+      "art": "art/track-01.jpg",
+      "lyrics": "lyrics/01-be-strong-and-courageous.txt",
+      "sourceNote": "\"Chazak ve'ematz\" is the Hebrew for \"be strong and courageous.\" If Suno mangles it, swap in the English."
+    },
+    {
+      "number": 2,
+      "id": "02-the-scarlet-cord",
+      "title": "The Scarlet Cord",
+      "scripture": "Joshua 2",
+      "story": "Rahab hides the spies and is spared",
+      "bpm": 165,
+      "mood": "Tense, then hopeful",
+      "palette": {
+        "name": "Night and crimson",
+        "primary": "#b3122e",
+        "secondary": "#1b2340",
+        "shadow": "#0b0d18"
+      },
+      "audio": "audio/02-the-scarlet-cord.mp3",
+      "art": "art/track-02.jpg",
+      "lyrics": "lyrics/02-the-scarlet-cord.txt",
+      "sourceNote": "Rahab's lines are tagged [Female Vocal]. If Suno keeps the tenor throughout, add \"male and female duet vocals\" near the start of the style prompt."
+    },
+    {
+      "number": 3,
+      "id": "03-crossing-the-jordan",
+      "title": "Crossing the Jordan",
+      "scripture": "Joshua 3",
+      "story": "The river stops and Israel walks across on dry ground",
+      "bpm": 175,
+      "mood": "Awe, major",
+      "palette": {
+        "name": "Awe, blue and gold",
+        "primary": "#2f6fb0",
+        "secondary": "#e3b551",
+        "shadow": "#0e1a2b"
+      },
+      "audio": "audio/03-crossing-the-jordan.mp3",
+      "art": "art/track-03.jpg",
+      "lyrics": "lyrics/03-crossing-the-jordan.txt",
+      "sourceNote": "The second pre-chorus echoes track 1 (\"as I was with Moses\"), so the album's hook carries forward."
+    },
+    {
+      "number": 4,
+      "id": "04-stones-of-remembrance",
+      "title": "Stones of Remembrance",
+      "scripture": "Joshua 4",
+      "story": "Twelve stones set up as a memorial",
+      "bpm": 175,
+      "mood": "Epic, solemn",
+      "palette": {
+        "name": "Warm sunset",
+        "primary": "#e07a3c",
+        "secondary": "#8c5a3c",
+        "shadow": "#241510"
+      },
+      "audio": "audio/04-stones-of-remembrance.mp3",
+      "art": "art/track-04.jpg",
+      "lyrics": "lyrics/04-stones-of-remembrance.txt",
+      "sourceNote": "The question \"What mean these stones?\" is now sung by a father in verse 2 and answered by the full adult male choir."
+    },
+    {
+      "number": 5,
+      "id": "05-commander-of-the-lords-army",
+      "title": "Commander of the Lord's Army",
+      "scripture": "Joshua 5:13-15",
+      "story": "Joshua meets the commander on holy ground",
+      "bpm": 70,
+      "mood": "Reverent, holy",
+      "palette": {
+        "name": "Holy white",
+        "primary": "#f5f1e6",
+        "secondary": "#c9b37e",
+        "shadow": "#1c1a16"
+      },
+      "audio": "audio/05-commander-of-the-lords-army.mp3",
+      "art": "art/track-05.jpg",
+      "lyrics": "lyrics/05-commander-of-the-lords-army.txt",
+      "sourceNote": "The command to remove the sandal echoes Moses at the burning bush (Exodus 3:5), which the second verse hints at."
+    },
+    {
+      "number": 6,
+      "id": "06-the-walls-of-jericho",
+      "title": "The Walls of Jericho",
+      "scripture": "Joshua 6",
+      "story": "Seven days, trumpets, a shout, the walls fall",
+      "bpm": 185,
+      "mood": "Building to explosive",
+      "palette": {
+        "name": "Explosive gold and dust",
+        "primary": "#f0a830",
+        "secondary": "#b98b5a",
+        "shadow": "#2b1a0c"
+      },
+      "audio": "audio/06-the-walls-of-jericho.mp3",
+      "art": "art/track-06.jpg",
+      "lyrics": "lyrics/06-the-walls-of-jericho.txt",
+      "sourceNote": "Verse 3's warning about the devoted things sets up Achan's Sin in track 7. If Suno skips the silence before the shout, put [Break] or [Pause] on its own line in place of [Silence]."
+    },
+    {
+      "number": 7,
+      "id": "07-achans-sin",
+      "title": "Achan's Sin",
+      "scripture": "Joshua 7",
+      "story": "Hidden plunder brings defeat at Ai",
+      "bpm": 120,
+      "mood": "Dark, minor",
+      "palette": {
+        "name": "Dark, ash and blood red",
+        "primary": "#8e1414",
+        "secondary": "#55504a",
+        "shadow": "#0d0b0a"
+      },
+      "audio": "audio/07-achans-sin.mp3",
+      "art": "art/track-07.jpg",
+      "lyrics": "lyrics/07-achans-sin.txt",
+      "sourceNote": "The bridge's \"saw, coveted, took, hid\" follows Achan's own confession in 7:21. The last outro line borrows Hosea 2:15, where the Valley of Achor becomes \"a door of hope.\" That hands off to Ai Restored, and you can cut it if you want to stay strictly inside Joshua."
+    },
+    {
+      "number": 8,
+      "id": "08-ai-restored",
+      "title": "Ai Restored",
+      "scripture": "Joshua 8",
+      "story": "Israel repents and takes Ai",
+      "bpm": 180,
+      "mood": "Redemption, minor to major",
+      "palette": {
+        "name": "Smoke and redemption",
+        "primary": "#d9a441",
+        "secondary": "#6b6f73",
+        "shadow": "#16181a"
+      },
+      "audio": "audio/08-ai-restored.mp3",
+      "art": "art/track-08.jpg",
+      "lyrics": "lyrics/08-ai-restored.txt",
+      "sourceNote": "The intro repeats God's words from 1:9 and 8:1 (\"do not fear, do not be dismayed\"), which links this restoration back to track 1. The chorus opens with \"from the valley of trouble\" to answer track 7."
+    },
+    {
+      "number": 9,
+      "id": "09-sun-stand-still",
+      "title": "Sun, Stand Still",
+      "scripture": "Joshua 10:1-15",
+      "story": "The sun halts over Gibeon",
+      "bpm": 200,
+      "mood": "Frantic, miraculous",
+      "palette": {
+        "name": "Surreal sky",
+        "primary": "#ff9f1c",
+        "secondary": "#5b3fa0",
+        "shadow": "#120c24"
+      },
+      "audio": "audio/09-sun-stand-still.mp3",
+      "art": "art/track-09.jpg",
+      "lyrics": "lyrics/09-sun-stand-still.txt",
+      "sourceNote": "The gang chant in verse 1 names the five Amorite kings' cities from 10:5. If Suno stumbles on the names at 200 bpm, cut the line or slow it to half-time."
+    },
+    {
+      "number": 10,
+      "id": "10-give-me-this-mountain",
+      "title": "Give Me This Mountain",
+      "scripture": "Joshua 14:6-15",
+      "story": "Caleb, at 85, claims Hebron",
+      "bpm": 170,
+      "mood": "Defiant, gritty",
+      "palette": {
+        "name": "Rugged and defiant",
+        "primary": "#a0522d",
+        "secondary": "#7d7466",
+        "shadow": "#1a1511"
+      },
+      "audio": "audio/10-give-me-this-mountain.mp3",
+      "art": "art/track-10.jpg",
+      "lyrics": "lyrics/10-give-me-this-mountain.txt",
+      "sourceNote": "Caleb sings the verses in a weathered, gritty voice, and the tenor and choir take the chorus. \"If the Lord is with me\" keeps Caleb's humble wording from 14:12."
+    },
+    {
+      "number": 11,
+      "id": "11-not-one-promise-failed",
+      "title": "Not One Promise Failed",
+      "scripture": "Joshua 21:43-45",
+      "story": "Every promise of God came to pass",
+      "bpm": 160,
+      "mood": "Worshipful, major",
+      "palette": {
+        "name": "Golden peace",
+        "primary": "#e9c46a",
+        "secondary": "#a8c3a0",
+        "shadow": "#1f1c12"
+      },
+      "audio": "audio/11-not-one-promise-failed.mp3",
+      "art": "art/track-11.jpg",
+      "lyrics": "lyrics/11-not-one-promise-failed.txt",
+      "sourceNote": "The passage is only three verses, so this song looks back over the whole album. Verse 2 and the bridge call back the Jordan, Jericho, Gibeon and Caleb. Verse 3 borrows Joshua 24:13 (cities not built, vines not planted)."
+    },
+    {
+      "number": 12,
+      "id": "12-as-for-me-and-my-house",
+      "title": "As for Me and My House",
+      "scripture": "Joshua 24:14-15",
+      "story": "Joshua's final covenant call",
+      "bpm": 150,
+      "mood": "Epic finale",
+      "palette": {
+        "name": "Covenant and closure",
+        "primary": "#c8a24a",
+        "secondary": "#3e5c76",
+        "shadow": "#14110c"
+      },
+      "audio": "audio/12-as-for-me-and-my-house.mp3",
+      "art": "art/track-12.jpg",
+      "lyrics": "lyrics/12-as-for-me-and-my-house.txt",
+      "sourceNote": "The album ends where it began. The intro brings back the Hebrew chant from track 1, and the bridge reprises track 1's chorus. Verse 3 is the people's answer from 24:16-22, and the stone under the oak comes from 24:26-27."
+    }
+  ],
+  "_notes": "sourceNote is the production note from the album doc (internal; not shown in the booklet as-is). Booklet liner notes are written separately."
+}

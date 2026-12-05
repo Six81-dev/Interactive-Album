@@ -1,0 +1,125 @@
+:root {
+  --primary: #f2b84b;
+  --secondary: #7fa7c9;
+  --shadow: #2a1d10;
+  --ink: #f4ead6;
+  --muted: rgba(244, 234, 214, 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  background: #0b0a09;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, color-mix(in oklab, var(--secondary) 28%, transparent), transparent 65%),
+    radial-gradient(ellipse at 50% 110%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 60%),
+    color-mix(in oklab, var(--shadow) 85%, black);
+  transition: background 1.2s ease;
+}
+
+.stage { position: absolute !important; inset: 0; touch-action: none; }
+
+.splash {
+  position: fixed; inset: 0;
+  display: grid; place-content: center; text-align: center; gap: 0.5rem;
+  letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.8rem;
+}
+.splash button {
+  font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid var(--muted); padding: 0.6rem 1.2rem; border-radius: 999px; cursor: pointer;
+}
+
+.muted { color: var(--muted); }
+
+.masthead {
+  position: absolute; top: max(1.25rem, env(safe-area-inset-top)); left: 0; right: 0;
+  text-align: center; pointer-events: none;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+.masthead h1 {
+  margin: 0.15rem 0;
+  font-size: clamp(1.6rem, 5vw, 3rem);
+  font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+}
+.masthead .artist, .masthead .genre {
+  margin: 0; font-size: 0.75rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--muted);
+}
+
+.tracklist {
+  position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%);
+  width: min(22rem, 34vw);
+  max-height: 80vh; overflow: auto;
+  padding: 0.5rem;
+  background: rgba(10, 9, 8, 0.45);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+.tracklist ol { list-style: none; margin: 0; padding: 0; }
+.tracklist button {
+  width: 100%;
+  display: grid; grid-template-columns: 2rem 1fr; grid-template-rows: auto auto; column-gap: 0.5rem;
+  text-align: left; font: inherit; color: var(--ink);
+  background: transparent; border: 0; border-radius: 10px;
+  padding: 0.55rem 0.7rem; cursor: pointer;
+  transition: background 0.25s ease;
+}
+.tracklist button:hover, .tracklist button:focus-visible { background: rgba(255, 255, 255, 0.07); outline: none; }
+.tracklist button.active { background: color-mix(in oklab, var(--swatch) 26%, transparent); }
+.tracklist .num { grid-row: span 2; color: var(--swatch); font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
+.tracklist .title { font-size: 0.95rem; }
+.tracklist .ref { font-size: 0.72rem; color: var(--muted); font-family: system-ui, sans-serif; }
+
+.now {
+  position: absolute; left: 1.5rem; bottom: max(2.5rem, env(safe-area-inset-bottom));
+  max-width: 26rem;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+.now .label { margin: 0; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--primary); }
+.now h2 { margin: 0.3rem 0; font-size: clamp(1.3rem, 3.5vw, 2rem); }
+.now p { margin: 0.25rem 0; font-size: 0.95rem; }
+
+.badge {
+  position: absolute; left: 0; right: 0; bottom: max(0.6rem, env(safe-area-inset-bottom));
+  margin: 0; text-align: center; pointer-events: none;
+  font: 0.68rem system-ui, sans-serif; letter-spacing: 0.08em; color: var(--muted);
+}
+
+.debug {
+  position: absolute; top: 0.5rem; left: 0.5rem; margin: 0;
+  font: 0.7rem ui-monospace, monospace; color: #9f9; background: rgba(0, 0, 0, 0.6); padding: 0.4rem 0.6rem; border-radius: 6px;
+}
+
+/* Phones: track list becomes a bottom sheet strip under the case. */
+@media (max-width: 760px) {
+  .tracklist {
+    top: auto; bottom: calc(9rem + env(safe-area-inset-bottom)); right: 0.75rem; left: 0.75rem; transform: none;
+    width: auto; max-height: none; overflow-x: auto; overflow-y: hidden;
+    padding: 0.35rem;
+  }
+  .tracklist ol { display: flex; gap: 0.25rem; }
+  .tracklist li { flex: 0 0 auto; }
+  .tracklist button { grid-template-columns: auto; width: auto; padding: 0.45rem 0.7rem; }
+  .tracklist .num { grid-row: auto; text-align: center; padding: 0; }
+  .tracklist .title, .tracklist .ref { display: none; }
+  .now { left: 1rem; right: 1rem; bottom: calc(2.2rem + env(safe-area-inset-bottom)); }
+  .badge { font-size: 0.6rem; padding: 0 1rem; }
+  .debug { top: auto; bottom: 50%; }
+  .now .story { font-size: 0.85rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app { transition: none; }
+}

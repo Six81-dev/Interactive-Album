@@ -10,8 +10,8 @@ MP3 or AAC/M4A for audio, not WAV.
 | `art/` | Album cover, track artwork, any other artwork |
 | `photos/` | Photos for the booklet |
 
-Lyrics, scripture and notes come from the album doc, so they don't need
-uploading.
+Lyrics, scripture and track details have already been copied from the album
+doc into `lyrics/` and `album.json`, so they don't need uploading.
 
 Exact file names aren't required: I'll rename and match files when I add
 them. Names like the ones in each folder's README make it quicker.
