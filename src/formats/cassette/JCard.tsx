@@ -6,6 +6,7 @@ import { bookletPages } from '../../booklet/pages'
 import type { Album } from '../../content/album'
 import { lyricsStore } from '../../content/lyricsStore'
 import { ease } from '../../scene/pose'
+import { printMaterial } from '../../booklet/print'
 import type { QualitySettings } from '../../scene/quality'
 import { drawPanel, jcardPanels, makeCardBack, PANEL } from './textures'
 
@@ -72,7 +73,7 @@ export function JCard({ album, quality, interactive }: JCardProps) {
   const mats = useMemo(
     () =>
       prints.map((p) => ({
-        front: new THREE.MeshPhysicalMaterial({ map: p.texture, roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3 }),
+        front: printMaterial(p.texture, 'satin'),
         back: new THREE.MeshStandardMaterial({ map: back, roughness: 0.85, side: THREE.BackSide }),
       })),
     [prints, back],

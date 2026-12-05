@@ -5,6 +5,7 @@ import type { Album } from '../../content/album'
 import type { QualitySettings } from '../../scene/quality'
 import { VINYL } from '../layout'
 import { makeInnerSleeve } from './textures'
+import { printMaterial } from '../../booklet/print'
 
 // A gatefold LP jacket: two boards of printed card joined at the spine. The
 // front board swings open to the left like a book; the insert booklet rests
@@ -77,7 +78,7 @@ export function Gatefold({ album, quality, coverRef, coverContents, backContents
 
   // Uncoated card: soft, slightly warm, edges show the grey board inside.
   const card = (map: THREE.Texture | null) =>
-    new THREE.MeshPhysicalMaterial({ color: map ? '#ffffff' : '#d8ccb0', map, roughness: 0.78, sheen: 0.25, sheenRoughness: 0.8 })
+    map ? printMaterial(map, 'matte') : new THREE.MeshStandardMaterial({ color: '#d8ccb0', roughness: 0.85 })
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#b8ab92', roughness: 0.9 }), [])
   const coverMats = useMemo(() => [edge, edge, edge, edge, card(front), card(insideL)], [front, insideL, edge])
   const backMats = useMemo(() => [edge, edge, edge, edge, card(insideR), card(back)], [insideR, back, edge])

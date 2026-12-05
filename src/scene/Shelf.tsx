@@ -10,6 +10,7 @@ import { drawPanel, PANEL } from '../formats/cassette/textures'
 import { makeWalnut } from '../formats/vinyl/textures'
 import { SHELF_PLANK, SHELF_Y, SLOTS } from '../formats/layout'
 import { ease } from './pose'
+import { printMaterial } from '../booklet/print'
 import type { QualitySettings } from './quality'
 
 // The record shelf: all three editions standing side by side at their real
@@ -150,7 +151,7 @@ function StandIn({ album, format, res, hidden, shadows }: { album: Album; format
       format === 'vinyl'
         ? new THREE.MeshPhysicalMaterial({ color: '#d8ccb0', roughness: 0.8 })
         : new THREE.MeshPhysicalMaterial({ color: '#16151a', roughness: 0.25, clearcoat: 0.8 })
-    const face = new THREE.MeshPhysicalMaterial({ map: cover, roughness: format === 'vinyl' ? 0.78 : 0.3, clearcoat: format === 'vinyl' ? 0 : 1 })
+    const face = printMaterial(cover, format === 'vinyl' ? 'matte' : 'satin')
     return { body, face }
   }, [cover, format])
   useEffect(

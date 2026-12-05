@@ -7,6 +7,7 @@ import type { QualitySettings } from '../scene/quality'
 import { bookletStore } from './bookletStore'
 import { createSheetGeometry, curlSheet, flattenSheet } from './curl'
 import { PageTextures } from './pageTextures'
+import { printMaterial } from './print'
 import { bookletPages, type PageStyle } from './pages'
 
 // The stapled CD booklet: 120 × 120 mm pages, spine on the left.
@@ -61,23 +62,11 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     () =>
       Array.from({ length: sheetCount }, (_, k) => {
         const geo = createSheetGeometry(PAGE, PAGE)
-        // Vinyl-era booklets are printed on uncoated card; CD booklets are glossy.
-        const coat = style === 'vinyl' ? 0.05 : 0.35
+        // Vinyl-era booklets are printed on uncoated card; CD booklets are satin.
+        const finish = style === 'vinyl' ? 'matte' : 'satin'
         flattenSheet(geo, PAGE, k < turned.current)
-        const front = new THREE.MeshPhysicalMaterial({
-          map: textures.texture(k * 2),
-          roughness: style === 'vinyl' ? 0.75 : 0.42,
-          clearcoat: coat,
-          clearcoatRoughness: 0.35,
-          side: THREE.FrontSide,
-        })
-        const back = new THREE.MeshPhysicalMaterial({
-          map: textures.texture(k * 2 + 1),
-          roughness: style === 'vinyl' ? 0.75 : 0.42,
-          clearcoat: coat,
-          clearcoatRoughness: 0.35,
-          side: THREE.BackSide,
-        })
+        const front = printMaterial(textures.texture(k * 2), finish, THREE.FrontSide)
+        const back = printMaterial(textures.texture(k * 2 + 1), finish, THREE.BackSide)
         return { geo, front, back }
       }),
     [sheetCount, textures, PAGE, style],

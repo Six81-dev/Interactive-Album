@@ -48,8 +48,10 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
           forceWebGL: new URLSearchParams(location.search).get('gl') === 'webgl2',
         })
         await renderer.init()
-        renderer.toneMapping = THREE.AgXToneMapping
-        renderer.toneMappingExposure = 1.1
+        // Neutral keeps printed colours and blacks true to the artwork (AgX
+        // greyed them out); highlights still roll off gently.
+        renderer.toneMapping = THREE.NeutralToneMapping
+        renderer.toneMappingExposure = 1.0
         const isWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true
         onRendererReady?.({ backend: isWebGPU ? 'WebGPU' : 'WebGL2' })
         return renderer
