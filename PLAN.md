@@ -24,12 +24,12 @@ interaction, and hosted on GitHub Pages so it opens from a link on any device.
 |---|---|---|---|
 | 1 | Be Strong and Courageous | Joshua 1:1-9 | Dawn gold |
 | 2 | The Scarlet Cord | Joshua 2 | Night and crimson |
-| 3 | Crossing the Jordan | Joshua 3 | Awe, blue and gold |
+| 3 | Stand Back, O Jordan | Joshua 3 | Awe, blue and gold |
 | 4 | Stones of Remembrance | Joshua 4 | Warm sunset |
-| 5 | Commander of the Lord's Army | Joshua 5:13-15 | Holy white |
-| 6 | The Walls of Jericho | Joshua 6 | Explosive gold and dust |
-| 7 | Achan's Sin | Joshua 7 | Dark, ash and blood red |
-| 8 | Ai Restored | Joshua 8 | Smoke and redemption |
+| 5 | Holy Ground | Joshua 5:13-15 | Holy white |
+| 6 | Jericho Has Fallen | Joshua 6 | Explosive gold and dust |
+| 7 | Valley of Achor | Joshua 7 | Dark, ash and blood red |
+| 8 | Smoke of Ai | Joshua 8 | Smoke and redemption |
 | 9 | Sun, Stand Still | Joshua 10:1-15 | Surreal sky |
 | 10 | Give Me This Mountain | Joshua 14:6-15 | Rugged and defiant |
 | 11 | Not One Promise Failed | Joshua 21:43-45 | Golden peace |

@@ -3,19 +3,23 @@
 MP3 (320 kbps) or M4A/AAC preferred. Each file must be under 25 MB to upload
 in the browser.
 
-Suggested names:
+The song titles shown in the app come from these file names (the order is set
+in `album.json`):
 
 ```
-01-be-strong-and-courageous.mp3
-02-the-scarlet-cord.mp3
-03-crossing-the-jordan.mp3
-04-stones-of-remembrance.mp3
-05-commander-of-the-lords-army.mp3
-06-the-walls-of-jericho.mp3
-07-achans-sin.mp3
-08-ai-restored.mp3
-09-sun-stand-still.mp3
-10-give-me-this-mountain.mp3
-11-not-one-promise-failed.mp3
-12-as-for-me-and-my-house.mp3
+ 1. Be_Strong_and_Courageous.mp3
+ 2. The_Scarlet_Cord.mp3
+ 3. Stand_Back_O_Jordan.mp3
+ 4. Stones_of_Remembrance.mp3
+ 5. Holy_Ground.mp3
+ 6. Jericho_Has_Fallen.mp3
+ 7. Valley_of_Achor.mp3
+ 8. Smoke_of_Ai.mp3
+ 9. Sun_Stand_Still.mp3
+10. Give_Me_This_Mountain.mp3
+11. Not_One_Promise_Failed.mp3
+12. As_for_Me_and_My_House.mp3
 ```
+
+To add or replace a song, upload it here and update its `audio` and `title`
+in `content/album.json`.
