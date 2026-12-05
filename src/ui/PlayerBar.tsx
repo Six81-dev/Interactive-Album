@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Era } from '../audio/eraChain'
 import { useEngine, useEngineState } from '../audio/useEngine'
+import { formatStore, useFormat } from '../app/format'
 
 // On-screen transport. The physical players arrive with each format; this bar
 // stays as the accessible control layer (and the TV-remote target).
@@ -14,6 +15,7 @@ const FORMATS: { id: Era; label: string }[] = [
 export function PlayerBar() {
   const engine = useEngine()
   const s = useEngineState()
+  const format = useFormat()
 
   return (
     <div className="player" role="group" aria-label="Player">
@@ -28,16 +30,22 @@ export function PlayerBar() {
           <Icon d="M16 5h2v14h-2zM4 5v14l11-7z" />
         </button>
       </div>
-      <Scrubber />
+      {s.awaitingFlip ? (
+        <button className="flip" onClick={() => engine.play()}>
+          {format === 'vinyl' ? 'Turn the record over' : 'Flip the tape'} · Side {engine.sideOf(s.track) === 'A' ? 'B' : 'A'}
+        </button>
+      ) : (
+        <Scrubber />
+      )}
       <div className="options">
         <div className="segmented" role="radiogroup" aria-label="Format">
           {FORMATS.map((f) => (
             <button
               key={f.id}
               role="radio"
-              aria-checked={s.era === f.id}
-              className={s.era === f.id ? 'on' : undefined}
-              onClick={() => engine.setEra(f.id)}
+              aria-checked={format === f.id}
+              className={format === f.id ? 'on' : undefined}
+              onClick={() => formatStore.set(f.id)}
             >
               {f.label}
             </button>

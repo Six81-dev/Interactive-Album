@@ -7,7 +7,7 @@ import type { QualitySettings } from '../scene/quality'
 import { bookletStore } from './bookletStore'
 import { createSheetGeometry, curlSheet, flattenSheet } from './curl'
 import { PageTextures } from './pageTextures'
-import { bookletPages } from './pages'
+import { bookletPages, type PageStyle } from './pages'
 
 // The stapled CD booklet: 120 × 120 mm pages, spine on the left.
 export const PAGE = 1.2
@@ -35,13 +35,18 @@ interface BookletProps {
   quality: QualitySettings
   /** Reading mode: turnable, and shifted so the visible part is centred. */
   interactive: boolean
+  /** Era print style of the pages. */
+  style?: PageStyle
+  /** Page width/height in scene units. */
+  size?: number
 }
 
-export function Booklet({ album, quality, interactive }: BookletProps) {
+export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE }: BookletProps) {
+  const PAGE = size
   const pages = useMemo(() => bookletPages(album), [album])
   const sheetCount = pages.length / 2
   const hiRes = quality.tier === 'ultra' ? 2048 : quality.tier === 'high' ? 1536 : 1024
-  const textures = useMemo(() => new PageTextures(album, pages, hiRes), [album, pages, hiRes])
+  const textures = useMemo(() => new PageTextures(album, pages, hiRes, style), [album, pages, hiRes, style])
   useEffect(() => () => textures.dispose(), [textures])
 
   const inner = useRef<THREE.Group>(null)
@@ -56,24 +61,26 @@ export function Booklet({ album, quality, interactive }: BookletProps) {
     () =>
       Array.from({ length: sheetCount }, (_, k) => {
         const geo = createSheetGeometry(PAGE, PAGE)
+        // Vinyl-era booklets are printed on uncoated card; CD booklets are glossy.
+        const coat = style === 'vinyl' ? 0.05 : 0.35
         flattenSheet(geo, PAGE, k < turned.current)
         const front = new THREE.MeshPhysicalMaterial({
           map: textures.texture(k * 2),
-          roughness: 0.42,
-          clearcoat: 0.35,
+          roughness: style === 'vinyl' ? 0.75 : 0.42,
+          clearcoat: coat,
           clearcoatRoughness: 0.35,
           side: THREE.FrontSide,
         })
         const back = new THREE.MeshPhysicalMaterial({
           map: textures.texture(k * 2 + 1),
-          roughness: 0.42,
-          clearcoat: 0.35,
+          roughness: style === 'vinyl' ? 0.75 : 0.42,
+          clearcoat: coat,
           clearcoatRoughness: 0.35,
           side: THREE.BackSide,
         })
         return { geo, front, back }
       }),
-    [sheetCount, textures],
+    [sheetCount, textures, PAGE, style],
   )
 
   useEffect(() => {

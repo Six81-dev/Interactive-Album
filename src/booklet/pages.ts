@@ -27,17 +27,80 @@ export function bookletPages(album: Album): PageSpec[] {
 
 export interface DrawOptions {
   album: Album
+  style?: PageStyle
   /** Line being sung, if this page shows the currently playing track. */
   highlightLine?: number
 }
 
-const INK = '#efe4cc'
-const INK_SOFT = 'rgba(239,228,204,0.62)'
-const PAPER = '#141110'
+// ---------------------------------------------------------------- era styles
+
+export type PageStyle = 'cd' | 'vinyl' | 'cassette'
+
+interface Theme {
+  /** Light card stock (vinyl) or dark print (CD, cassette). */
+  light: boolean
+  paper: string
+  ink: string
+  inkSoft: string
+  accent: string
+  /** Text colour of the line being sung. */
+  lit: string
+  display: string
+  body: string
+  label: string
+  upper: boolean
+}
+
+const THEMES: Record<PageStyle, Theme> = {
+  // 1990s CD: dark gloss, engraved serif capitals.
+  cd: {
+    light: false,
+    paper: '#141110',
+    ink: '#efe4cc',
+    inkSoft: 'rgba(239,228,204,0.62)',
+    accent: '#c9a55a',
+    lit: '#fff6e0',
+    display: FONTS.display,
+    body: FONTS.body,
+    label: FONTS.label,
+    upper: true,
+  },
+  // 1970s vinyl: cream card, blackletter, letterpress ink.
+  vinyl: {
+    light: true,
+    paper: '#e8dcc0',
+    ink: '#2b1e14',
+    inkSoft: 'rgba(43,30,20,0.66)',
+    accent: '#8a2a18',
+    lit: '#8a2a18',
+    display: FONTS.blackletter,
+    body: FONTS.fell,
+    label: FONTS.fell,
+    upper: false,
+  },
+  // 1980s cassette: black and chrome with neon.
+  cassette: {
+    light: false,
+    paper: '#0b0a16',
+    ink: '#eef0ff',
+    inkSoft: 'rgba(214,220,255,0.6)',
+    accent: '#ff3da6',
+    lit: '#7ff3ff',
+    display: FONTS.chrome,
+    body: FONTS.label,
+    label: FONTS.wide,
+    upper: true,
+  },
+}
+
+const themeOf = new WeakMap<CanvasRenderingContext2D, Theme>()
+const T = (ctx: CanvasRenderingContext2D) => themeOf.get(ctx) ?? THEMES.cd
+const cap = (ctx: CanvasRenderingContext2D, s: string) => (T(ctx).upper ? s.toUpperCase() : s)
 
 /** Prints one page onto a square canvas. */
 export async function drawPage(ctx: CanvasRenderingContext2D, page: PageSpec, opts: DrawOptions) {
   await fontsReady()
+  themeOf.set(ctx, THEMES[opts.style ?? 'cd'])
   const S = ctx.canvas.width
   ctx.save()
   ctx.clearRect(0, 0, S, S)
@@ -79,13 +142,49 @@ export async function drawPage(ctx: CanvasRenderingContext2D, page: PageSpec, op
 const ALBUM_PALETTE: Palette = { name: 'Album', primary: '#e2b04a', secondary: '#6f8fae', shadow: '#1d140b' }
 
 function paper(ctx: CanvasRenderingContext2D, S: number, tint = '#2a2018') {
-  ctx.fillStyle = PAPER
+  const th = T(ctx)
+  ctx.fillStyle = th.paper
   ctx.fillRect(0, 0, S, S)
+  if (th.light) {
+    // Card stock: brighter centre, edges yellowed with age.
+    const g = ctx.createRadialGradient(S * 0.5, S * 0.45, S * 0.1, S * 0.5, S * 0.5, S * 0.78)
+    g.addColorStop(0, '#f1e7cf')
+    g.addColorStop(1, '#d6c39a')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, S, S)
+    return
+  }
   const g = ctx.createRadialGradient(S * 0.5, S * 0.42, S * 0.05, S * 0.5, S * 0.5, S * 0.8)
-  g.addColorStop(0, tint)
-  g.addColorStop(1, PAPER)
+  g.addColorStop(0, th === THEMES.cassette ? '#1c1638' : tint)
+  g.addColorStop(1, th.paper)
   ctx.fillStyle = g
   ctx.fillRect(0, 0, S, S)
+  if (th === THEMES.cassette) {
+    // Neon horizon grid along the bottom.
+    ctx.save()
+    ctx.strokeStyle = 'rgba(255,61,166,0.22)'
+    ctx.lineWidth = Math.max(1, S * 0.0015)
+    const horizon = S * 0.78
+    for (let i = 0; i <= 8; i++) {
+      const y = horizon + (S - horizon) * (i / 8) ** 1.8
+      ctx.beginPath()
+      ctx.moveTo(0, y)
+      ctx.lineTo(S, y)
+      ctx.stroke()
+    }
+    for (let i = -10; i <= 10; i++) {
+      ctx.beginPath()
+      ctx.moveTo(S / 2 + i * S * 0.02, horizon)
+      ctx.lineTo(S / 2 + i * S * 0.14, S)
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+}
+
+/** Colour for small accents that stays legible on light card. */
+function accentOn(ctx: CanvasRenderingContext2D, color: string) {
+  return T(ctx).light ? `color-mix(in srgb, ${color} 45%, #2b1e14)` : color
 }
 
 /** Ink grain and a soft vignette so pages read as printed card, not screens. */
@@ -107,9 +206,20 @@ function printFinish(ctx: CanvasRenderingContext2D, S: number) {
   ctx.globalCompositeOperation = 'source-over'
   const v = ctx.createRadialGradient(S / 2, S / 2, S * 0.45, S / 2, S / 2, S * 0.75)
   v.addColorStop(0, 'rgba(0,0,0,0)')
-  v.addColorStop(1, 'rgba(0,0,0,0.28)')
+  v.addColorStop(1, T(ctx).light ? 'rgba(90,60,20,0.18)' : 'rgba(0,0,0,0.28)')
   ctx.fillStyle = v
   ctx.fillRect(0, 0, S, S)
+  if (T(ctx).light) {
+    // Ring wear: the record pressing a faint circle into the card over the years.
+    ctx.save()
+    ctx.globalCompositeOperation = 'multiply'
+    ctx.strokeStyle = 'rgba(120,90,50,0.10)'
+    ctx.lineWidth = S * 0.035
+    ctx.beginPath()
+    ctx.arc(S / 2, S / 2, S * 0.455, 0.2, Math.PI * 1.7)
+    ctx.stroke()
+    ctx.restore()
+  }
 }
 
 function text(
@@ -285,35 +395,35 @@ async function drawCover(ctx: CanvasRenderingContext2D, S: number, album: Album)
   // Title lettering is added here because image generators garble text.
   ctx.shadowColor = 'rgba(0,0,0,0.65)'
   ctx.shadowBlur = S * 0.02
-  text(ctx, album.artist.toUpperCase(), S / 2, S * 0.1, `600 ${S * 0.034}px ${FONTS.label}`, INK, 'center', S * 0.012)
-  text(ctx, 'KNOW THY', S / 2, S * 0.19, `700 ${S * 0.07}px ${FONTS.display}`, INK, 'center', S * 0.008)
-  text(ctx, 'NAMESAKE', S / 2, S * 0.27, `700 ${S * 0.085}px ${FONTS.display}`, INK, 'center', S * 0.01)
+  text(ctx, album.artist.toUpperCase(), S / 2, S * 0.1, `600 ${S * 0.034}px ${T(ctx).label}`, T(ctx).light ? '#f3ead6' : T(ctx).ink, 'center', S * 0.012)
+  text(ctx, cap(ctx, 'Know Thy'), S / 2, S * 0.19, `700 ${S * 0.07}px ${T(ctx).display}`, T(ctx).light ? '#f3ead6' : T(ctx).ink, 'center', S * 0.008)
+  text(ctx, cap(ctx, 'Namesake'), S / 2, S * 0.27, `700 ${S * 0.085}px ${T(ctx).display}`, T(ctx).light ? '#f3ead6' : T(ctx).ink, 'center', S * 0.01)
   ctx.shadowBlur = 0
 }
 
 function drawIntro(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   paper(ctx, S)
   const m = S * 0.12
-  shofar(ctx, S / 2, S * 0.17, S * 0.22, '#c9a55a')
-  text(ctx, album.title.toUpperCase(), S / 2, S * 0.32, `700 ${S * 0.05}px ${FONTS.display}`, INK, 'center', S * 0.006)
-  rule(ctx, S * 0.4, S * 0.6, S * 0.36, '#c9a55a', S * 0.002)
-  let y = paragraph(ctx, album.description, S / 2, S * 0.43, S - m * 2, S * 0.034, `400 ${S * 0.034}px ${FONTS.body}`, INK, 1.4, 'center')
+  shofar(ctx, S / 2, S * 0.17, S * 0.22, T(ctx).accent)
+  text(ctx, cap(ctx, album.title), S / 2, S * 0.32, `700 ${S * 0.05}px ${T(ctx).display}`, T(ctx).ink, 'center', S * 0.006)
+  rule(ctx, S * 0.4, S * 0.6, S * 0.36, T(ctx).accent, S * 0.002)
+  let y = paragraph(ctx, album.description, S / 2, S * 0.43, S - m * 2, S * 0.034, `400 ${S * 0.034}px ${T(ctx).body}`, T(ctx).ink, 1.4, 'center')
   y += S * 0.04
-  text(ctx, 'THE ARC', S / 2, y, `600 ${S * 0.024}px ${FONTS.label}`, '#c9a55a', 'center', S * 0.008)
-  paragraph(ctx, album.arc, S / 2, y + S * 0.045, S - m * 2, S * 0.03, `italic 400 ${S * 0.03}px ${FONTS.body}`, INK_SOFT, 1.4, 'center')
+  text(ctx, 'THE ARC', S / 2, y, `600 ${S * 0.024}px ${T(ctx).label}`, T(ctx).accent, 'center', S * 0.008)
+  paragraph(ctx, album.arc, S / 2, y + S * 0.045, S - m * 2, S * 0.03, `italic 400 ${S * 0.03}px ${T(ctx).body}`, T(ctx).inkSoft, 1.4, 'center')
 }
 
 function drawContents(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   paper(ctx, S, '#231b14')
   const m = S * 0.11
-  text(ctx, 'CONTENTS', S / 2, S * 0.14, `600 ${S * 0.03}px ${FONTS.label}`, '#c9a55a', 'center', S * 0.014)
+  text(ctx, 'CONTENTS', S / 2, S * 0.14, `600 ${S * 0.03}px ${T(ctx).label}`, T(ctx).accent, 'center', S * 0.014)
   const top = S * 0.22
   const row = (S * 0.68) / album.tracks.length
   album.tracks.forEach((t, i) => {
     const y = top + i * row
-    text(ctx, String(t.number).padStart(2, '0'), m, y, `600 ${S * 0.03}px ${FONTS.label}`, t.palette.primary)
-    text(ctx, t.title, m + S * 0.07, y, `600 ${S * 0.035}px ${FONTS.body}`, INK)
-    text(ctx, t.scripture, S - m, y, `500 ${S * 0.025}px ${FONTS.label}`, INK_SOFT, 'right', S * 0.003)
+    text(ctx, String(t.number).padStart(2, '0'), m, y, `600 ${S * 0.03}px ${T(ctx).label}`, accentOn(ctx, t.palette.primary))
+    text(ctx, t.title, m + S * 0.07, y, `600 ${S * 0.035}px ${T(ctx).body}`, T(ctx).ink)
+    text(ctx, t.scripture, S - m, y, `500 ${S * 0.025}px ${T(ctx).label}`, T(ctx).inkSoft, 'right', S * 0.003)
   })
 }
 
@@ -332,11 +442,14 @@ async function drawTrackArt(ctx: CanvasRenderingContext2D, S: number, track: Tra
   ctx.fillStyle = g
   ctx.fillRect(0, S * 0.55, S, S * 0.45)
   const m = S * 0.08
-  text(ctx, String(track.number).padStart(2, '0'), m, S * 0.72, `700 ${S * 0.09}px ${FONTS.display}`, track.palette.primary)
-  const titleSize = fitSize(ctx, track.title.toUpperCase(), (z) => `700 ${z}px ${FONTS.display}`, S * 0.045, S - m * 2, S * 0.004)
-  text(ctx, track.title.toUpperCase(), m, S * 0.79, `700 ${titleSize}px ${FONTS.display}`, INK, 'left', S * 0.004 * (titleSize / (S * 0.045)))
-  text(ctx, `${track.scripture.toUpperCase()}  ·  ${album.artist.toUpperCase()}`, m, S * 0.835, `500 ${S * 0.022}px ${FONTS.label}`, INK_SOFT, 'left', S * 0.006)
-  paragraph(ctx, track.linerNote, m, S * 0.885, S - m * 2, S * 0.027, `italic 400 ${S * 0.027}px ${FONTS.body}`, INK, 1.3)
+  // Captions sit on a dark band over the art, so always print them light.
+  const capInk = T(ctx).light ? '#f3ead6' : T(ctx).ink
+  const capSoft = T(ctx).light ? 'rgba(243,234,214,0.7)' : T(ctx).inkSoft
+  text(ctx, String(track.number).padStart(2, '0'), m, S * 0.72, `700 ${S * 0.09}px ${T(ctx).display}`, track.palette.primary)
+  const titleSize = fitSize(ctx, cap(ctx, track.title), (z) => `700 ${z}px ${T(ctx).display}`, S * 0.045, S - m * 2, S * 0.004)
+  text(ctx, cap(ctx, track.title), m, S * 0.79, `700 ${titleSize}px ${T(ctx).display}`, capInk, 'left', S * 0.004 * (titleSize / (S * 0.045)))
+  text(ctx, `${track.scripture.toUpperCase()}  ·  ${album.artist.toUpperCase()}`, m, S * 0.835, `500 ${S * 0.022}px ${T(ctx).label}`, capSoft, 'left', S * 0.006)
+  paragraph(ctx, track.linerNote, m, S * 0.885, S - m * 2, S * 0.027, `italic 400 ${S * 0.027}px ${T(ctx).body}`, capInk, 1.3)
 }
 
 const lyricsCache = new Map<number, Promise<Lyrics>>()
@@ -351,9 +464,9 @@ async function drawTrackLyrics(ctx: CanvasRenderingContext2D, S: number, track: 
   paper(ctx, S, `color-mix(in srgb, ${track.palette.shadow} 70%, #2a2018)`)
 
   const m = S * 0.075
-  const headSize = fitSize(ctx, track.title.toUpperCase(), (z) => `700 ${z}px ${FONTS.display}`, S * 0.03, S * 0.62, S * 0.004)
-  text(ctx, track.title.toUpperCase(), m, m + S * 0.02, `700 ${headSize}px ${FONTS.display}`, INK, 'left', S * 0.004 * (headSize / (S * 0.03)))
-  text(ctx, track.scripture.toUpperCase(), S - m, m + S * 0.02, `500 ${S * 0.02}px ${FONTS.label}`, track.palette.primary, 'right', S * 0.006)
+  const headSize = fitSize(ctx, cap(ctx, track.title), (z) => `700 ${z}px ${T(ctx).display}`, S * 0.03, S * 0.54, S * 0.004)
+  text(ctx, cap(ctx, track.title), m, m + S * 0.02, `700 ${headSize}px ${T(ctx).display}`, T(ctx).ink, 'left', S * 0.004 * (headSize / (S * 0.03)))
+  text(ctx, track.scripture.toUpperCase(), S - m, m + S * 0.02, `500 ${S * 0.02}px ${T(ctx).label}`, accentOn(ctx, track.palette.primary), 'right', S * 0.006)
   rule(ctx, m, S - m, m + S * 0.04, 'rgba(239,228,204,0.25)', S * 0.0015)
 
   // Two columns; shrink the type until every section fits.
@@ -374,14 +487,14 @@ async function drawTrackLyrics(ctx: CanvasRenderingContext2D, S: number, track: 
     const x = m + item.col * (colW + gap)
     const y = top + item.y
     if (item.kind === 'section') {
-      text(ctx, item.text.toUpperCase(), x, y + lh * 0.75, `600 ${size * 0.72}px ${FONTS.label}`, track.palette.primary, 'left', size * 0.12)
+      text(ctx, item.text.toUpperCase(), x, y + lh * 0.75, `600 ${size * 0.72}px ${T(ctx).label}`, accentOn(ctx, track.palette.primary), 'left', size * 0.12)
     } else {
       const on = item.index === highlight
       if (on) {
-        ctx.shadowColor = track.palette.primary
+        ctx.shadowColor = T(ctx).light ? 'transparent' : track.palette.primary
         ctx.shadowBlur = size * 0.8
       }
-      text(ctx, item.text, x + (item.cont ? size * 0.8 : 0), y + lh * 0.75, `${on ? 600 : 400} ${size}px ${FONTS.body}`, on ? '#fff6e0' : INK)
+      text(ctx, item.text, x + (item.cont ? size * 0.8 : 0), y + lh * 0.75, `${on ? 600 : 400} ${size}px ${T(ctx).body}`, on ? T(ctx).lit : T(ctx).ink)
       ctx.shadowBlur = 0
     }
   }
@@ -391,7 +504,7 @@ type LayoutItem = { kind: 'section' | 'line'; text: string; col: number; y: numb
 
 function layoutColumns(ctx: CanvasRenderingContext2D, lyrics: Lyrics, size: number, colW: number, height: number): LayoutItem[] | null {
   const lh = size * 1.28
-  ctx.font = `400 ${size}px ${FONTS.body}`
+  ctx.font = `400 ${size}px ${T(ctx).body}`
   // Build blocks (one per section) so sections are not split across columns.
   const blocks: LayoutItem[][] = []
   let index = 0
@@ -422,15 +535,15 @@ function layoutColumns(ctx: CanvasRenderingContext2D, lyrics: Lyrics, size: numb
 function drawCredits(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   paper(ctx, S)
   const m = S * 0.12
-  text(ctx, 'CREDITS', S / 2, S * 0.16, `600 ${S * 0.03}px ${FONTS.label}`, '#c9a55a', 'center', S * 0.014)
+  text(ctx, 'CREDITS', S / 2, S * 0.16, `600 ${S * 0.03}px ${T(ctx).label}`, T(ctx).accent, 'center', S * 0.014)
   let y = S * 0.27
   for (const [role, who] of album.credits) {
-    text(ctx, role.toUpperCase(), S / 2, y, `500 ${S * 0.022}px ${FONTS.label}`, INK_SOFT, 'center', S * 0.006)
-    text(ctx, who, S / 2, y + S * 0.048, `600 ${S * 0.036}px ${FONTS.body}`, INK, 'center')
+    text(ctx, role.toUpperCase(), S / 2, y, `500 ${S * 0.022}px ${T(ctx).label}`, T(ctx).inkSoft, 'center', S * 0.006)
+    text(ctx, who, S / 2, y + S * 0.048, `600 ${S * 0.036}px ${T(ctx).body}`, T(ctx).ink, 'center')
     y += S * 0.12
   }
   y += S * 0.02
-  rule(ctx, S * 0.42, S * 0.58, y, '#c9a55a', S * 0.002)
+  rule(ctx, S * 0.42, S * 0.58, y, T(ctx).accent, S * 0.002)
   paragraph(
     ctx,
     'Scripture paraphrased from the book of Joshua. Lyrics follow the biblical text; any errors are the artist’s own.',
@@ -438,8 +551,8 @@ function drawCredits(ctx: CanvasRenderingContext2D, S: number, album: Album) {
     y + S * 0.07,
     S - m * 2.4,
     S * 0.026,
-    `italic 400 ${S * 0.026}px ${FONTS.body}`,
-    INK_SOFT,
+    `italic 400 ${S * 0.026}px ${T(ctx).body}`,
+    T(ctx).inkSoft,
     1.4,
     'center',
   )
@@ -473,27 +586,27 @@ async function drawPhotos(ctx: CanvasRenderingContext2D, S: number, index: numbe
     ctx.shadowColor = 'transparent'
     const b = S * 0.018
     placeholderPainting(ctx, -w / 2 + b, -h / 2 + b, w - b * 2, h - b * 4, t.palette, t.number + 20)
-    text(ctx, 'photo to come', 0, h / 2 - b * 1.2, `italic 400 ${S * 0.024}px ${FONTS.body}`, '#5a4a38', 'center')
+    text(ctx, 'photo to come', 0, h / 2 - b * 1.2, `italic 400 ${S * 0.024}px ${T(ctx).body}`, '#5a4a38', 'center')
     ctx.restore()
   })
 }
 
 function drawDedication(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   paper(ctx, S, '#2b2016')
-  shofar(ctx, S / 2, S * 0.36, S * 0.3, '#c9a55a')
-  paragraph(ctx, album.dedication, S / 2, S * 0.55, S * 0.7, S * 0.04, `italic 400 ${S * 0.04}px ${FONTS.body}`, INK, 1.35, 'center')
+  shofar(ctx, S / 2, S * 0.36, S * 0.3, T(ctx).accent)
+  paragraph(ctx, album.dedication, S / 2, S * 0.55, S * 0.7, S * 0.04, `italic 400 ${S * 0.04}px ${T(ctx).body}`, T(ctx).ink, 1.35, 'center')
 }
 
 function drawBack(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   paper(ctx, S, '#1d1510')
   const m = S * 0.1
-  text(ctx, album.artist.toUpperCase(), S / 2, S * 0.12, `600 ${S * 0.026}px ${FONTS.label}`, INK_SOFT, 'center', S * 0.012)
-  text(ctx, album.title.toUpperCase(), S / 2, S * 0.18, `700 ${S * 0.045}px ${FONTS.display}`, INK, 'center', S * 0.006)
+  text(ctx, album.artist.toUpperCase(), S / 2, S * 0.12, `600 ${S * 0.026}px ${T(ctx).label}`, T(ctx).inkSoft, 'center', S * 0.012)
+  text(ctx, cap(ctx, album.title), S / 2, S * 0.18, `700 ${S * 0.045}px ${T(ctx).display}`, T(ctx).ink, 'center', S * 0.006)
   const top = S * 0.27
   const row = S * 0.046
   album.tracks.forEach((t, i) => {
     const y = top + i * row
-    text(ctx, `${String(t.number).padStart(2, '0')}  ${t.title}`, m + S * 0.04, y, `400 ${S * 0.03}px ${FONTS.body}`, INK)
+    text(ctx, `${String(t.number).padStart(2, '0')}  ${t.title}`, m + S * 0.04, y, `400 ${S * 0.03}px ${T(ctx).body}`, T(ctx).ink)
   })
   // Barcode-style strip and small print, as on a real release.
   const bx = S - m - S * 0.18
@@ -506,5 +619,5 @@ function drawBack(ctx: CanvasRenderingContext2D, S: number, album: Album) {
     if (i % 3 !== 1) ctx.fillRect(x, by, w, S * 0.065)
     x += w + S * 0.0018
   }
-  text(ctx, `℗ & © ${album.year} ${album.artist}. All rights reserved.`, m, S - m, `500 ${S * 0.018}px ${FONTS.label}`, INK_SOFT, 'left', S * 0.003)
+  text(ctx, `℗ & © ${album.year} ${album.artist}. All rights reserved.`, m, S - m, `500 ${S * 0.018}px ${T(ctx).label}`, T(ctx).inkSoft, 'left', S * 0.003)
 }

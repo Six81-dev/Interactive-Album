@@ -6,6 +6,7 @@ import { useEngine } from '../../audio/useEngine'
 import { Booklet, PAGE } from '../../booklet/Booklet'
 import type { Album } from '../../content/album'
 import type { QualitySettings } from '../../scene/quality'
+import { CD } from '../layout'
 import { Disc } from './Disc'
 import { Discman } from './Discman'
 import { CASE_W, JewelCase } from './JewelCase'
@@ -14,8 +15,8 @@ import { CASE_W, JewelCase } from './JewelCase'
 // portable player. Objects travel between their homes in world space, so the
 // booklet lifts out of the lid and the disc flies into the player.
 
-export const DISCMAN_POS = new THREE.Vector3(0, -2.7, 0)
-export const READ_POS = new THREE.Vector3(0, 0, 0.9)
+const DISCMAN_POS = CD.player
+const READ_POS = CD.read
 const LID_OPEN = -Math.PI * 0.93
 const BOOKLET_IN_LID_X = -PAGE / 2 + 0.04
 
@@ -136,7 +137,6 @@ export function CdEdition({ album, quality }: { album: Album; quality: QualitySe
           if (view !== 'open') return
           e.stopPropagation()
           viewStore.set('player')
-          engine.setEra('cd')
           engine.play()
         }}
       >

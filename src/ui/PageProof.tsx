@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadAlbum, type Album } from '../content/album'
-import { bookletPages, drawPage } from '../booklet/pages'
+import { bookletPages, drawPage, type PageStyle } from '../booklet/pages'
 
 /** Debug view (?pages): every booklet page laid out flat, like a print proof. */
 export function PageProof() {
@@ -10,6 +10,7 @@ export function PageProof() {
   }, [])
   if (!album) return null
   const pages = bookletPages(album)
+  const style = (new URLSearchParams(location.search).get('pages') || 'cd') as PageStyle
   return (
     <div
       style={{
@@ -23,7 +24,7 @@ export function PageProof() {
       }}
     >
       {pages.map((p, i) => (
-        <Proof key={i} index={i} draw={(ctx) => drawPage(ctx, p, { album, highlightLine: 6 })} />
+        <Proof key={i} index={i} draw={(ctx) => drawPage(ctx, p, { album, highlightLine: 6, style })} />
       ))}
     </div>
   )

@@ -4,7 +4,9 @@ import * as THREE from 'three/webgpu'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { useEngine } from '../audio/useEngine'
 import type { Album, Palette } from '../content/album'
+import { useFormat, formatStore } from '../app/format'
 import { CdEdition } from '../formats/cd/CdEdition'
+import { SCALE } from '../formats/layout'
 import { viewStore } from '../app/view'
 import { CameraRig } from './CameraRig'
 import { usePointerParallax } from '../input/parallax'
@@ -52,11 +54,16 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
       <Environment />
       <PaletteLights palette={palette} quality={quality} />
       <Parallax>
-        <CdEdition album={album} quality={quality} />
+        <Edition album={album} quality={quality} />
       </Parallax>
-      {quality.shadows && <ShadowCatcher />}
     </Canvas>
   )
+}
+
+function Edition({ album, quality }: { album: Album; quality: QualitySettings }) {
+  const format = useFormat()
+  if (format === 'cd') return <CdEdition album={album} quality={quality} />
+  return <CdEdition album={album} quality={quality} />
 }
 
 /** Soft studio reflections so glossy surfaces have something to reflect. */
@@ -84,6 +91,7 @@ function PaletteLights({ palette, quality }: { palette: Palette; quality: Qualit
   const engine = useEngine()
   const key = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.PointLight>(null)
+  const catcher = useRef<THREE.Mesh>(null)
   const target = useRef({ key: new THREE.Color(), rim: new THREE.Color() })
 
   useEffect(() => {
@@ -92,7 +100,28 @@ function PaletteLights({ palette, quality }: { palette: Palette; quality: Qualit
     target.current.rim.set(palette.secondary)
   }, [palette])
 
-  useFrame((_, dt) => {
+  useFrame((state, dt) => {
+    // Lights travel with the camera and scale with the edition, so every
+    // view (and every format's size) is lit and shadowed the same way.
+    const sc = SCALE[formatStore.get()]
+    const c = state.camera.position
+    if (key.current) {
+      key.current.position.set(c.x + 2.2 * sc, c.y + 2.6 * sc, 3 * sc)
+      key.current.target.position.set(c.x, c.y, 0)
+      key.current.target.updateMatrixWorld()
+      const cam = key.current.shadow.camera
+      if (cam.right !== 3 * sc) {
+        cam.left = cam.bottom = -3 * sc
+        cam.right = cam.top = 3 * sc
+        cam.far = 12 * sc
+        cam.updateProjectionMatrix()
+      }
+    }
+    if (rim.current) {
+      rim.current.position.set(c.x - 2.5 * sc, c.y + 1.2 * sc, -1.5 * sc)
+      rim.current.distance = 8 * sc
+    }
+    if (catcher.current) catcher.current.position.set(c.x, c.y, -0.6 * sc)
     const k = 1 - Math.exp(-dt * 2.5)
     key.current?.color.lerp(target.current.key, k)
     rim.current?.color.lerp(target.current.rim, k)
@@ -114,6 +143,12 @@ function PaletteLights({ palette, quality }: { palette: Palette; quality: Qualit
       />
       <pointLight ref={rim} position={[-2.5, 1.2, -1.5]} intensity={6} distance={8} />
       <ambientLight intensity={0.08} />
+      {quality.shadows && (
+        <mesh ref={catcher} receiveShadow>
+          <planeGeometry args={[60, 60]} />
+          <shadowMaterial opacity={0.35} />
+        </mesh>
+      )}
     </>
   )
 }
@@ -137,13 +172,4 @@ function Parallax({ children }: { children: React.ReactNode }) {
     g.position.y = Math.sin(t * 0.6) * 0.015 * amt
   })
   return <group ref={group}>{children}</group>
-}
-
-function ShadowCatcher() {
-  return (
-    <mesh position={[0, 0, -0.6]} receiveShadow>
-      <planeGeometry args={[12, 12]} />
-      <shadowMaterial opacity={0.35} />
-    </mesh>
-  )
 }

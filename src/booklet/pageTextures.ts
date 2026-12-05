@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu'
 import type { Album } from '../content/album'
-import { drawPage, type PageSpec } from './pages'
+import { drawPage, type PageSpec, type PageStyle } from './pages'
 
 // Page textures. Every page has a small version so the booklet always looks
 // complete; only pages near the open spread are printed at full resolution,
@@ -24,6 +24,7 @@ export class PageTextures {
     private album: Album,
     private pages: PageSpec[],
     private hiRes: number,
+    private style: PageStyle = 'cd',
   ) {
     pages.forEach((_, i) => {
       this.entries[i] = this.make(i, LOW)
@@ -92,7 +93,7 @@ export class PageTextures {
     // Draw off-screen first so a half-printed page never shows.
     const scratch = document.createElement('canvas')
     scratch.width = scratch.height = e.res
-    await drawPage(scratch.getContext('2d')!, this.pages[page], { album: this.album, highlightLine: highlight })
+    await drawPage(scratch.getContext('2d')!, this.pages[page], { album: this.album, highlightLine: highlight, style: this.style })
     if (version !== e.version || this.entries[page] !== e) return
     const ctx = e.canvas.getContext('2d')!
     ctx.drawImage(scratch, 0, 0)

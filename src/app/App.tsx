@@ -1,7 +1,8 @@
 import { useMachine } from '@xstate/react'
 import { useEffect, useMemo, useState } from 'react'
 import { AudioEngine } from '../audio/engine'
-import { EngineContext, useEngineState } from '../audio/useEngine'
+import { EngineContext, useEngine, useEngineState } from '../audio/useEngine'
+import { useFormat } from './format'
 import type { Album } from '../content/album'
 import { Stage, type RendererInfo } from '../scene/Stage'
 import { detectTier, qualityFor, type QualitySettings } from '../scene/quality'
@@ -42,6 +43,12 @@ function Player({ album }: { album: Album }) {
 
 function Shell({ album, quality }: { album: Album; quality: QualitySettings }) {
   const { track: number } = useEngineState()
+  const engine = useEngine()
+  const format = useFormat()
+  // The chosen edition sets the sound: vinyl crackle, tape hiss, clean CD.
+  useEffect(() => {
+    engine.setEra(format)
+  }, [engine, format])
   const [renderer, setRenderer] = useState<RendererInfo | null>(null)
   const track = album.tracks.find((t) => t.number === number) ?? album.tracks[0]
   const p = track.palette
