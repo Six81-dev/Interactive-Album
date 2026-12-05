@@ -6,6 +6,7 @@ import { useEngine } from '../audio/useEngine'
 import type { Album, Palette } from '../content/album'
 import { useFormat, formatStore } from '../app/format'
 import { CdEdition } from '../formats/cd/CdEdition'
+import { CassetteEdition } from '../formats/cassette/CassetteEdition'
 import { VinylEdition } from '../formats/vinyl/VinylEdition'
 import { SCALE } from '../formats/layout'
 import { viewStore } from '../app/view'
@@ -64,6 +65,7 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
 function Edition({ album, quality }: { album: Album; quality: QualitySettings }) {
   const format = useFormat()
   if (format === 'cd') return <CdEdition album={album} quality={quality} />
+  if (format === 'cassette') return <CassetteEdition album={album} quality={quality} />
   if (format === 'vinyl') return <VinylEdition album={album} quality={quality} />
   return <CdEdition album={album} quality={quality} />
 }

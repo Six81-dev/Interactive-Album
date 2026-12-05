@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { viewStore, useView, type View } from '../app/view'
 import { useEngine, useEngineState } from '../audio/useEngine'
 import { bookletStore, useBooklet } from '../booklet/bookletStore'
 import type { Album } from '../content/album'
 import { formatStore, useFormat, type Format } from '../app/format'
+import { jcardStore, useJCard } from '../booklet/jcardStore'
+import { bookletPages } from '../booklet/pages'
+import { jcardPanels, panelForTrack } from '../formats/cassette/textures'
 import { LyricsView } from './LyricsView'
 import { PlayerBar } from './PlayerBar'
 
@@ -106,7 +109,7 @@ export function Overlay({ album, debug }: OverlayProps) {
         </section>
       )}
 
-      {reading && <BookletControls album={album} />}
+      {reading && (format === 'cassette' ? <JCardControls album={album} /> : <BookletControls album={album} />)}
 
       {hintFor(view, format) && <p className="hint">{hintFor(view, format)}</p>}
 
@@ -165,6 +168,38 @@ function BookletControls({ album }: { album: Album }) {
   )
 }
 
+function JCardControls({ album }: { album: Album }) {
+  const j = useJCard()
+  const panels = useMemo(() => jcardPanels(bookletPages(album)), [album])
+  const label = j.panel === 0 ? 'Front cover' : `Panel ${j.panel + 1} of ${j.panels}`
+  return (
+    <div className="booklet-controls">
+      <button className="icon" onClick={jcardStore.prev} disabled={j.panel <= 0} aria-label="Fold back">
+        ‹
+      </button>
+      <span className="pages" aria-live="polite">
+        {label}
+      </span>
+      <button className="icon" onClick={jcardStore.next} disabled={j.panel >= j.panels - 1} aria-label="Unfold next panel">
+        ›
+      </button>
+      <select
+        className="chip"
+        aria-label="Go to song"
+        value=""
+        onChange={(e) => e.target.value && jcardStore.set({ panel: panelForTrack(panels, Number(e.target.value)) })}
+      >
+        <option value="">Go to song…</option>
+        {album.tracks.map((t) => (
+          <option key={t.number} value={t.number}>
+            {t.number}. {t.title}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
 /** Keyboard and TV-remote shortcuts. */
 function useKeys() {
   const engine = useEngine()
@@ -175,8 +210,8 @@ function useKeys() {
       if (e.key === ' ' || e.key === 'MediaPlayPause') {
         e.preventDefault()
         engine.toggle()
-      } else if (view === 'booklet' && e.key === 'ArrowRight') bookletStore.next()
-      else if (view === 'booklet' && e.key === 'ArrowLeft') bookletStore.prev()
+      } else if (view === 'booklet' && e.key === 'ArrowRight') (formatStore.get() === 'cassette' ? jcardStore.next : bookletStore.next)()
+      else if (view === 'booklet' && e.key === 'ArrowLeft') (formatStore.get() === 'cassette' ? jcardStore.prev : bookletStore.prev)()
       else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') {
         const back = backFor(view, formatStore.get())
         if (back) viewStore.set(back.to)

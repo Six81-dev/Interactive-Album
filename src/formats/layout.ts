@@ -65,14 +65,13 @@ export function frameFor(format: Format, view: View): Frame {
   if (format === 'cassette') {
     switch (view) {
       case 'case':
-        return { centre: v(0, 0, 0), w: 1.2, h: 0.8 }
+        return { centre: v(0, 0, 0), w: 0.85, h: 1.25 }
       case 'open':
-        return { centre: v(0, 0, 0), w: 2.3, h: 1.25 }
+        return { centre: v(0.05, 0, 0.1), w: 2.3, h: 1.3 }
       case 'booklet': {
-        const { panel, panels } = jcardStore.get()
-        // Show the open panel and the ones either side of it.
-        const span = Math.min(3, panels)
-        return { centre: CASSETTE.read.clone().add(v(jcardStore.centreX(panel), 0, 0)), w: CASSETTE.panelW * span * 1.05, h: CASSETTE.panelH * 1.08 }
+        const { panel } = jcardStore.get()
+        // Frame the open panel; wide screens see its neighbours too.
+        return { centre: CASSETTE.read.clone().add(v(jcardStore.centreX(panel), 0, 0)), w: CASSETTE.panelW * 1.1, h: CASSETTE.panelH * 1.08 }
       }
       case 'player':
         return { centre: CASSETTE.player.clone(), w: 2.5, h: 1.45 }
