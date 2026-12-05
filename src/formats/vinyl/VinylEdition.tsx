@@ -53,7 +53,7 @@ export function VinylEdition({ album, quality }: { album: Album; quality: Qualit
     const v = viewStore.get()
     const s = state.current
     const snap = engine.getSnapshot()
-    s.open = ease(s.open, v === 'case' ? 0 : 1, dt, 2.6)
+    s.open = ease(s.open, v === 'case' || v === 'shelf' ? 0 : 1, dt, 2.6)
     s.lift = ease(s.lift, v === 'booklet' ? 1 : 0, dt, 3.4)
     s.load = ease(s.load, v === 'player' ? 1 : 0, dt, 2.4)
     // Side B is the record turned over.

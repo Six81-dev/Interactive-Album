@@ -12,10 +12,12 @@ import { frameFor } from '../formats/layout'
 function fill(view: View, portrait: boolean) {
   if (portrait) {
     if (view === 'booklet') return { w: 0.96, h: 0.42, lift: 0.1 }
+    if (view === 'shelf') return { w: 0.98, h: 0.4, lift: 0.12 }
     if (view === 'open') return { w: 0.94, h: 0.3, lift: 0.17 }
     return { w: 0.74, h: 0.3, lift: 0.17 }
   }
   if (view === 'booklet') return { w: 0.88, h: 0.7, lift: 0.04 }
+  if (view === 'shelf') return { w: 0.62, h: 0.62, lift: 0.04 }
   if (view === 'open') return { w: 0.46, h: 0.5, lift: 0.04 }
   return { w: 0.36, h: 0.52, lift: 0.04 }
 }

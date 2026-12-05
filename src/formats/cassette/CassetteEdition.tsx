@@ -58,7 +58,7 @@ export function CassetteEdition({ album, quality }: { album: Album; quality: Qua
     const v = viewStore.get()
     const s = state.current
     const snap = engine.getSnapshot()
-    s.open = ease(s.open, v === 'case' ? 0 : 1, dt, 3)
+    s.open = ease(s.open, v === 'case' || v === 'shelf' ? 0 : 1, dt, 3)
     s.lift = ease(s.lift, v === 'booklet' ? 1 : 0, dt, 3.6)
     s.load = ease(s.load, v === 'player' ? 1 : 0, dt, 2.8)
     const flipTarget = engine.sideOf(snap.track) === 'B' && v === 'player' ? 1 : 0

@@ -25,6 +25,8 @@ const WORDS: Record<Format, { holder: string; insert: string; media: string }> =
 function backFor(view: View, f: Format): { to: View; label: string } | undefined {
   const w = WORDS[f]
   switch (view) {
+    case 'case':
+      return { to: 'shelf', label: 'Back to the shelf' }
     case 'open':
       return { to: 'case', label: `Close ${w.holder}` }
     case 'booklet':
@@ -37,6 +39,8 @@ function backFor(view: View, f: Format): { to: View; label: string } | undefined
 function hintFor(view: View, f: Format): string | undefined {
   const w = WORDS[f]
   switch (view) {
+    case 'shelf':
+      return 'Choose a format: tap an album to take it off the shelf'
     case 'case':
       return `Tap the ${w.holder} to open it`
     case 'open':
@@ -57,6 +61,7 @@ export function Overlay({ album, debug }: OverlayProps) {
   const showDebug = new URLSearchParams(location.search).has('debug')
   const compact = useCompact()
   const reading = view === 'booklet'
+  const browsing = view === 'shelf'
   useKeys()
 
   return (
@@ -72,13 +77,13 @@ export function Overlay({ album, debug }: OverlayProps) {
         </button>
       )}
 
-      {!compact && !reading && (
+      {!compact && !reading && !browsing && (
         <aside className="lyrics-panel" aria-label="Lyrics">
           <LyricsView compact={false} />
         </aside>
       )}
 
-      {!reading && (
+      {!reading && !browsing && (
         <aside className="tracklist" aria-label="Track list">
           <ol>
             {album.tracks.map((t) => (
@@ -99,7 +104,7 @@ export function Overlay({ album, debug }: OverlayProps) {
         </aside>
       )}
 
-      {!reading && (
+      {!reading && !browsing && (
         <section className="now" aria-live="polite">
           <p className="label">
             Track {track.number} · {track.scripture}
@@ -215,7 +220,12 @@ function useKeys() {
       else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') {
         const back = backFor(view, formatStore.get())
         if (back) viewStore.set(back.to)
-      } else if (e.key === 'Enter' && view === 'case') viewStore.set('open')
+      } else if (view === 'shelf' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        const order = ['vinyl', 'cd', 'cassette'] as const
+        const i = order.indexOf(formatStore.get())
+        formatStore.set(order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3])
+      } else if (e.key === 'Enter' && view === 'shelf') viewStore.set('case')
+      else if (e.key === 'Enter' && view === 'case') viewStore.set('open')
       else if (e.key === 'MediaTrackNext') engine.next()
       else if (e.key === 'MediaTrackPrevious') engine.previous()
     }

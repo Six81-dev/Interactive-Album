@@ -48,7 +48,7 @@ export function CdEdition({ album, quality }: { album: Album; quality: QualitySe
     const dt = Math.min(dtRaw, 0.1)
     const v = viewStore.get()
     const s = state.current
-    s.open = ease(s.open, v === 'case' ? 0 : 1, dt, 3.2)
+    s.open = ease(s.open, v === 'case' || v === 'shelf' ? 0 : 1, dt, 3.2)
     s.lift = ease(s.lift, v === 'booklet' ? 1 : 0, dt, 4)
     s.load = ease(s.load, v === 'player' ? 1 : 0, dt, 3)
 

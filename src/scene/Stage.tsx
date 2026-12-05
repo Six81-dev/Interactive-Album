@@ -8,7 +8,9 @@ import { useFormat, formatStore } from '../app/format'
 import { CdEdition } from '../formats/cd/CdEdition'
 import { CassetteEdition } from '../formats/cassette/CassetteEdition'
 import { VinylEdition } from '../formats/vinyl/VinylEdition'
-import { SCALE } from '../formats/layout'
+import { SCALE, SLOTS } from '../formats/layout'
+import { Shelf } from './Shelf'
+import type { Format } from '../app/format'
 import { viewStore } from '../app/view'
 import { CameraRig } from './CameraRig'
 import { usePointerParallax } from '../input/parallax'
@@ -55,20 +57,50 @@ export function Stage({ album, palette, quality, onRendererReady }: StageProps) 
       <CameraRig />
       <Environment />
       <PaletteLights palette={palette} quality={quality} />
-      <Parallax>
-        <Edition album={album} quality={quality} />
-      </Parallax>
+      <Shelf album={album} quality={quality} />
+      <Edition album={album} quality={quality} />
     </Canvas>
   )
 }
 
 function Edition({ album, quality }: { album: Album; quality: QualitySettings }) {
   const format = useFormat()
-  if (format === 'cd') return <CdEdition album={album} quality={quality} />
-  if (format === 'cassette') return <CassetteEdition album={album} quality={quality} />
-  if (format === 'vinyl') return <VinylEdition album={album} quality={quality} />
-  return <CdEdition album={album} quality={quality} />
+  const Piece = format === 'vinyl' ? VinylEdition : format === 'cassette' ? CassetteEdition : CdEdition
+  return (
+    <Arrival key={format} format={format}>
+      <Parallax>
+        <Piece album={album} quality={quality} />
+      </Parallax>
+    </Arrival>
+  )
 }
+
+/**
+ * Carries the edition between its place on the shelf and the table. A newly
+ * chosen edition starts on the shelf and is taken down, so switching formats
+ * looks like swapping one album for another.
+ */
+function Arrival({ format, children }: { format: Format; children: React.ReactNode }) {
+  const group = useRef<THREE.Group>(null)
+  const first = useRef(true)
+  useFrame((_, dtRaw) => {
+    const g = group.current
+    if (!g) return
+    const dt = Math.min(dtRaw, 0.1)
+    const onShelf = viewStore.get() === 'shelf'
+    if (first.current) {
+      first.current = false
+      // Only the very first edition of a returning visit starts on the table.
+      g.position.copy(arrivedOnce || onShelf ? SLOTS[format] : ORIGIN)
+      arrivedOnce = true
+    }
+    const target = onShelf ? SLOTS[format] : ORIGIN
+    g.position.lerp(target, 1 - Math.exp(-dt * 3))
+  })
+  return <group ref={group}>{children}</group>
+}
+let arrivedOnce = false
+const ORIGIN = new THREE.Vector3()
 
 /** Soft studio reflections so glossy surfaces have something to reflect. */
 function Environment() {
@@ -167,8 +199,9 @@ function Parallax({ children }: { children: React.ReactNode }) {
     const t = state.clock.elapsedTime
     const k = 1 - Math.exp(-dt * 4)
     // Full sway when admiring the case; just a breath while reading or playing.
-    const hero = viewStore.get() === 'case'
-    const amt = hero ? 1 : viewStore.get() === 'booklet' ? 0.12 : 0.35
+    const v = viewStore.get()
+    const hero = v === 'case'
+    const amt = hero ? 1 : v === 'booklet' ? 0.12 : v === 'shelf' ? 0 : 0.35
     const idleX = Math.sin(t * 0.35) * 0.04 * amt
     const idleY = Math.sin(t * 0.27) * 0.08 * amt
     g.rotation.x += (pointer.current.y * 0.25 * amt + idleX - g.rotation.x) * k

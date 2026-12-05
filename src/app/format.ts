@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import type { Era } from '../audio/eraChain'
-import { viewStore } from './view'
 
 // Which edition is out of the shelf: vinyl (1970s), cassette (1980s) or
 // CD (1990s/2000s). The audio engine's era colouring follows it.
@@ -22,7 +21,6 @@ export const formatStore = {
     } catch {
       /* private mode */
     }
-    viewStore.set('case')
     listeners.forEach((l) => l())
   },
   subscribe(fn: () => void) {

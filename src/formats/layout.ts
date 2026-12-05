@@ -49,7 +49,17 @@ function bookletFrame(read: THREE.Vector3, page: number): Frame {
   return { centre: read.clone().add(v(x, 0, 0)), w: page * 1.02, h: page * 1.02 }
 }
 
+/** The shelf, high above the table, and where each edition stands on it. */
+export const SHELF_Y = 6
+export const SHELF_PLANK = SHELF_Y - 1.62
+export const SLOTS: Record<Format, THREE.Vector3> = {
+  vinyl: new THREE.Vector3(-1.45, SHELF_PLANK + VINYL.sleeve / 2, 0),
+  cd: new THREE.Vector3(1.05, SHELF_PLANK + 1.25 / 2, 0),
+  cassette: new THREE.Vector3(2.55, SHELF_PLANK + 1.09 / 2, 0),
+}
+
 export function frameFor(format: Format, view: View): Frame {
+  if (view === 'shelf') return { centre: v(0, SHELF_Y, 0), w: 6.9, h: 3.9 }
   if (format === 'vinyl') {
     switch (view) {
       case 'case':
