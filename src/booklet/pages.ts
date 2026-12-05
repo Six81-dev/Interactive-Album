@@ -388,6 +388,13 @@ async function drawCover(ctx: CanvasRenderingContext2D, S: number, album: Album)
   const img = await loadContentImage(album.cover)
   if (img) {
     cover(ctx, img, 0, 0, S, S)
+    // A soft shade behind the lettering so it reads over a bright sky.
+    const g = ctx.createLinearGradient(0, 0, 0, S * 0.42)
+    g.addColorStop(0, 'rgba(10,6,2,0.62)')
+    g.addColorStop(0.6, 'rgba(10,6,2,0.3)')
+    g.addColorStop(1, 'rgba(10,6,2,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, S, S * 0.42)
   } else {
     placeholderPainting(ctx, 0, 0, S, S, album.tracks[0]?.palette ?? ALBUM_PALETTE, 7)
     placeholderStamp(ctx, S)
@@ -445,7 +452,12 @@ async function drawTrackArt(ctx: CanvasRenderingContext2D, S: number, track: Tra
   // Captions sit on a dark band over the art, so always print them light.
   const capInk = T(ctx).light ? '#f3ead6' : T(ctx).ink
   const capSoft = T(ctx).light ? 'rgba(243,234,214,0.7)' : T(ctx).inkSoft
-  text(ctx, String(track.number).padStart(2, '0'), m, S * 0.72, `700 ${S * 0.09}px ${T(ctx).display}`, track.palette.primary)
+  // The song's colour, lifted toward cream and shadowed so it reads on any painting.
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'
+  ctx.shadowBlur = S * 0.012
+  text(ctx, String(track.number).padStart(2, '0'), m, S * 0.72, `700 ${S * 0.09}px ${T(ctx).display}`, `color-mix(in srgb, ${track.palette.primary} 60%, #f3ead6)`)
+  ctx.restore()
   const titleSize = fitSize(ctx, cap(ctx, track.title), (z) => `700 ${z}px ${T(ctx).display}`, S * 0.045, S - m * 2, S * 0.004)
   text(ctx, cap(ctx, track.title), m, S * 0.79, `700 ${titleSize}px ${T(ctx).display}`, capInk, 'left', S * 0.004 * (titleSize / (S * 0.045)))
   text(ctx, `${track.scripture.toUpperCase()}  ·  ${album.artist.toUpperCase()}`, m, S * 0.835, `500 ${S * 0.022}px ${T(ctx).label}`, capSoft, 'left', S * 0.006)
@@ -558,9 +570,32 @@ function drawCredits(ctx: CanvasRenderingContext2D, S: number, album: Album) {
   )
 }
 
+/** Zoom and focus (0–1 across, 0–1 down) for detail crops on the photo pages. */
+const DETAILS: [number, number, number][] = [
+  [1.7, 0.35, 0.45],
+  [1.5, 0.65, 0.6],
+  [1.9, 0.5, 0.3],
+  [1.6, 0.3, 0.7],
+  [1.8, 0.7, 0.4],
+]
+
+/** Fill a box with a zoomed-in part of an image centred on (fx, fy). */
+function crop(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number, zoom: number, fx: number, fy: number) {
+  const s = Math.max(w / img.width, h / img.height) * zoom
+  const iw = img.width * s
+  const ih = img.height * s
+  const ox = Math.min(0, Math.max(w - iw, w / 2 - fx * iw))
+  const oy = Math.min(0, Math.max(h - ih, h / 2 - fy * ih))
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x, y, w, h)
+  ctx.clip()
+  ctx.drawImage(img, x + ox, y + oy, iw, ih)
+  ctx.restore()
+}
+
 async function drawPhotos(ctx: CanvasRenderingContext2D, S: number, index: number, album: Album) {
   paper(ctx, S, '#1f1913')
-  // Photos uploaded to content/photos fill these pages later (phase 7).
   const frames: [number, number, number, number, number][] =
     index % 2 === 0
       ? [
@@ -571,8 +606,10 @@ async function drawPhotos(ctx: CanvasRenderingContext2D, S: number, index: numbe
           [0.14, 0.1, 0.72, 0.5, 0.015],
           [0.2, 0.62, 0.36, 0.28, -0.05],
         ]
+  const picks = frames.map((_, k) => album.tracks[(index * 3 + k * 5) % album.tracks.length])
+  const imgs = await Promise.all(picks.map((t) => loadContentImage(t.art)))
   frames.forEach(([fx, fy, fw, fh, rot], k) => {
-    const t = album.tracks[(index * 3 + k * 5) % album.tracks.length]
+    const t = picks[k]
     ctx.save()
     ctx.translate((fx + fw / 2) * S, (fy + fh / 2) * S)
     ctx.rotate(rot)
@@ -585,8 +622,13 @@ async function drawPhotos(ctx: CanvasRenderingContext2D, S: number, index: numbe
     ctx.fillRect(-w / 2, -h / 2, w, h)
     ctx.shadowColor = 'transparent'
     const b = S * 0.018
-    placeholderPainting(ctx, -w / 2 + b, -h / 2 + b, w - b * 2, h - b * 4, t.palette, t.number + 20)
-    text(ctx, 'photo to come', 0, h / 2 - b * 1.2, `italic 400 ${S * 0.024}px ${T(ctx).body}`, '#5a4a38', 'center')
+    const img = imgs[k]
+    if (img) {
+      // A close-up from the song's painting, like a detail print.
+      const f = DETAILS[(t.number + k) % DETAILS.length]
+      crop(ctx, img, -w / 2 + b, -h / 2 + b, w - b * 2, h - b * 4, f[0], f[1], f[2])
+    } else placeholderPainting(ctx, -w / 2 + b, -h / 2 + b, w - b * 2, h - b * 4, t.palette, t.number + 20)
+    text(ctx, img ? t.title : 'photo to come', 0, h / 2 - b * 1.2, `italic 400 ${S * 0.024}px ${T(ctx).body}`, '#5a4a38', 'center')
     ctx.restore()
   })
 }

@@ -1,13 +1,11 @@
 # Artwork
 
-JPG or PNG, square, as large as you have (ideally 3000×3000 or more, under
-25 MB each). No text on the images; titles are added by the site.
-
-Suggested names:
+Square JPG or PNG paintings, no text on them (titles are added by the site).
 
 ```
-cover.jpg            album cover
-track-01.jpg ... track-12.jpg
-back.jpg             (optional) back cover
-extra-*.jpg          (optional) anything else for the booklet
+cover.jpg                      album cover
+track-01.jpg ... track-12.jpg  one painting per song
+back.jpg                       (optional) back cover
 ```
+
+Close-up details of the song paintings also fill the booklet's photo pages.
