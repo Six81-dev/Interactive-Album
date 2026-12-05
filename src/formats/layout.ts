@@ -55,7 +55,7 @@ export function frameFor(format: Format, view: View): Frame {
       case 'case':
         return { centre: v(0, 0, 0), w: VINYL.sleeve * 1.05, h: VINYL.sleeve * 1.05 }
       case 'open':
-        return { centre: v(0, 0, 0), w: VINYL.sleeve * 2.1, h: VINYL.sleeve * 1.08 }
+        return { centre: v(0.3, 0, 0), w: VINYL.sleeve * 2.45, h: VINYL.sleeve * 1.08 }
       case 'booklet':
         return bookletFrame(VINYL.read, VINYL.page)
       case 'player':

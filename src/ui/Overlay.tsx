@@ -3,6 +3,7 @@ import { viewStore, useView, type View } from '../app/view'
 import { useEngine, useEngineState } from '../audio/useEngine'
 import { bookletStore, useBooklet } from '../booklet/bookletStore'
 import type { Album } from '../content/album'
+import { formatStore, useFormat, type Format } from '../app/format'
 import { LyricsView } from './LyricsView'
 import { PlayerBar } from './PlayerBar'
 
@@ -11,22 +12,44 @@ interface OverlayProps {
   debug: { tier: string; backend: string }
 }
 
-const BACK: Partial<Record<View, { to: View; label: string }>> = {
-  open: { to: 'case', label: 'Close case' },
-  booklet: { to: 'open', label: 'Put booklet back' },
-  player: { to: 'open', label: 'Back to case' },
+// What each edition's pieces are called.
+const WORDS: Record<Format, { holder: string; insert: string; media: string }> = {
+  cd: { holder: 'case', insert: 'booklet', media: 'disc' },
+  vinyl: { holder: 'sleeve', insert: 'booklet', media: 'record' },
+  cassette: { holder: 'case', insert: 'inlay card', media: 'tape' },
 }
 
-const HINT: Partial<Record<View, string>> = {
-  case: 'Tap the case to open it',
-  open: 'Tap the booklet to read it · tap the disc to play it',
-  booklet: 'Drag or tap a page to turn it',
+function backFor(view: View, f: Format): { to: View; label: string } | undefined {
+  const w = WORDS[f]
+  switch (view) {
+    case 'open':
+      return { to: 'case', label: `Close ${w.holder}` }
+    case 'booklet':
+      return { to: 'open', label: `Put ${w.insert} back` }
+    case 'player':
+      return { to: 'open', label: `Back to ${w.holder}` }
+  }
+}
+
+function hintFor(view: View, f: Format): string | undefined {
+  const w = WORDS[f]
+  switch (view) {
+    case 'case':
+      return `Tap the ${w.holder} to open it`
+    case 'open':
+      return `Tap the ${w.insert} to read it · tap the ${w.media} to play it`
+    case 'booklet':
+      return f === 'cassette' ? 'Swipe or tap to unfold the card' : 'Drag or tap a page to turn it'
+    case 'player':
+      return f === 'vinyl' ? 'Lift the tonearm and drop it anywhere on the record' : undefined
+  }
 }
 
 export function Overlay({ album, debug }: OverlayProps) {
   const engine = useEngine()
   const s = useEngineState()
   const view = useView()
+  const format = useFormat()
   const track = album.tracks.find((t) => t.number === s.track) ?? album.tracks[0]
   const showDebug = new URLSearchParams(location.search).has('debug')
   const compact = useCompact()
@@ -40,9 +63,9 @@ export function Overlay({ album, debug }: OverlayProps) {
         <h1>{album.title}</h1>
       </header>
 
-      {BACK[view] && (
-        <button className="back" onClick={() => viewStore.set(BACK[view]!.to)}>
-          <span aria-hidden="true">‹</span> {BACK[view]!.label}
+      {backFor(view, format) && (
+        <button className="back" onClick={() => viewStore.set(backFor(view, format)!.to)}>
+          <span aria-hidden="true">‹</span> {backFor(view, format)!.label}
         </button>
       )}
 
@@ -85,7 +108,7 @@ export function Overlay({ album, debug }: OverlayProps) {
 
       {reading && <BookletControls album={album} />}
 
-      {HINT[view] && <p className="hint">{HINT[view]}</p>}
+      {hintFor(view, format) && <p className="hint">{hintFor(view, format)}</p>}
 
       <PlayerBar />
 
@@ -155,7 +178,7 @@ function useKeys() {
       } else if (view === 'booklet' && e.key === 'ArrowRight') bookletStore.next()
       else if (view === 'booklet' && e.key === 'ArrowLeft') bookletStore.prev()
       else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') {
-        const back = BACK[view]
+        const back = backFor(view, formatStore.get())
         if (back) viewStore.set(back.to)
       } else if (e.key === 'Enter' && view === 'case') viewStore.set('open')
       else if (e.key === 'MediaTrackNext') engine.next()

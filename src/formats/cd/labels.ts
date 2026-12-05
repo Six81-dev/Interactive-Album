@@ -64,7 +64,7 @@ export function makeDiscLabel(album: Album) {
   return tex
 }
 
-function arcText(
+export function arcText(
   g: CanvasRenderingContext2D,
   str: string,
   cx: number,
