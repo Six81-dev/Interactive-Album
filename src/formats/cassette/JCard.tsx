@@ -142,26 +142,56 @@ export function JCard({ album, quality, interactive }: JCardProps) {
     })
   })
 
+  // Put away, the card folds up and is read from the front next time.
+  useEffect(() => {
+    if (!interactive && jcardStore.get().panel !== 0) jcardStore.set({ panel: 0 })
+  }, [interactive])
+
   // Swipe or tap to unfold and fold.
-  const gesture = useRef<{ x: number; t: number } | null>(null)
+  const gesture = useRef<{ x: number; t: number; id: number } | null>(null)
+  const pointers = useRef(new Set<number>())
+  // Releases are caught on the window so a swipe ending off the card counts.
+  useEffect(() => {
+    const end = (e: PointerEvent) => {
+      onUpRef.current(e)
+      pointers.current.delete(e.pointerId)
+    }
+    addEventListener('pointerup', end)
+    addEventListener('pointercancel', end)
+    return () => {
+      removeEventListener('pointerup', end)
+      removeEventListener('pointercancel', end)
+    }
+  }, [])
   const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!interactive) return
+    pointers.current.add(e.pointerId)
+    // Two fingers make a pinch, not a swipe.
+    if (pointers.current.size > 1) {
+      gesture.current = null
+      return
+    }
     // Zoomed in, a drag moves the view instead (see ReaderGestures).
-    if (!interactive || zoomStore.zoomed()) return
+    if (zoomStore.zoomed()) return
     e.stopPropagation()
-    gesture.current = { x: e.clientX, t: performance.now() }
+    gesture.current = { x: e.clientX, t: performance.now(), id: e.pointerId }
   }
-  const onUp = (e: ThreeEvent<PointerEvent>) => {
+  const onUp = (e: PointerEvent) => {
     const g = gesture.current
+    if (!g || e.pointerId !== g.id) return
     gesture.current = null
-    if (!interactive || !g || zoomStore.get().live) return
-    e.stopPropagation()
+    if (!interactive || zoomStore.get().live || pointers.current.size > 1) return
     const dx = e.clientX - g.x
     if (Math.abs(dx) > 30) return dx < 0 ? jcardStore.next() : jcardStore.prev()
+    // Pressed and held without moving is not a tap.
+    if (performance.now() - g.t > 350) return
     // A tap: right of centre goes on, left goes back (unless it is the first
     // half of a double tap, which zooms).
     const forward = e.clientX > innerWidth / 2
     zoomStore.deferTap(() => (forward ? jcardStore.next() : jcardStore.prev()))
   }
+  const onUpRef = useRef(onUp)
+  onUpRef.current = onUp
 
   // Nested hinge chain: each panel hangs off the previous panel's right edge.
   const chain = (k: number): React.ReactNode =>
@@ -182,7 +212,7 @@ export function JCard({ album, quality, interactive }: JCardProps) {
     <group position={[-PANEL.w / 2, 0, 0]}>
       {chain(0)}
       {interactive && (
-        <mesh position={[PANEL.w * 1.5, 0, 0.3]} onPointerDown={onDown} onPointerUp={onUp}>
+        <mesh position={[PANEL.w * 1.5, 0, 0.3]} onPointerDown={onDown}>
           <planeGeometry args={[PANEL.w * 40, PANEL.h * 6]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>

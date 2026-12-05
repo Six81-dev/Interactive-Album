@@ -1,4 +1,4 @@
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three/webgpu'
 import type { Album } from '../content/album'
@@ -55,8 +55,14 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
   const anim = useRef<Anim | null>(null)
   const turned = useRef(bookletStore.get().turned)
   const offset = useRef(0)
+  /** Folding shut after being put away: each sheet's progress at the start and now. */
+  const closing = useRef<{ t: number; from: number[]; now: number[] } | null>(null)
+  /** Fingers (or the mouse) down on the page right now. */
+  const pointers = useRef(new Set<number>())
+  const drag = useRef<{ id: number; clientX: number; x: number; perPx: number } | null>(null)
+  const { camera, size: view } = useThree()
   if (import.meta.env.DEV || location.search.includes('debug')) {
-    ;(window as unknown as Record<string, unknown>).__booklet = { anim, turned, store: bookletStore }
+    ;(window as unknown as Record<string, unknown>).__booklet = { anim, turned, store: bookletStore, zoom: zoomStore, pointers }
   }
 
   const sheets = useMemo(
@@ -132,6 +138,19 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     return lyricsStore.subscribe(update)
   }, [pages, textures])
 
+  // Put away, the booklet folds shut and is read from the cover next time.
+  useEffect(() => {
+    if (interactive) return
+    const a = anim.current
+    const from = Array.from({ length: sheetCount }, (_, k) => (a && a.sheet === k ? a.p : k < turned.current ? 1 : 0))
+    anim.current = null
+    pointers.current.clear()
+    if (from.some((p) => p > 0)) closing.current = { t: 0, from, now: [...from] }
+    turned.current = 0
+    const s = bookletStore.get()
+    if (s.turned || s.target) bookletStore.set({ turned: 0, target: 0 })
+  }, [interactive, sheetCount])
+
   const startTurn = (forward: boolean, grabV = 0.5, lead = 0.25): Anim | null => {
     const t = turned.current
     if (forward ? t >= sheetCount : t <= 0) return null
@@ -168,8 +187,28 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     const dt = Math.min(dtRaw, 0.1)
     const store = bookletStore.get()
 
+    // Closing: the turned sheets swing back over together, the innermost
+    // first so they land in order.
+    const c = closing.current
+    if (c) {
+      c.t = Math.min(1, c.t + dt / 0.6)
+      const last = c.from.reduce((m, p, k) => (p > 0 ? k : m), 0)
+      c.from.forEach((p0, k) => {
+        if (p0 <= 0) return
+        const delay = ((last - k) / Math.max(1, last)) * 0.25
+        const u = Math.min(1, Math.max(0, (c.t - delay) / (1 - 0.25)))
+        const e = u * u * (3 - 2 * u)
+        c.now[k] = p0 * (1 - e)
+        curlSheet(sheets[k].geo, PAGE, { progress: c.now[k], grabV: 0.5, lead: 0, bend: 0.3 })
+      })
+      if (c.t >= 1) {
+        c.from.forEach((p0, k) => p0 > 0 && flattenSheet(sheets[k].geo, PAGE, false))
+        closing.current = null
+      }
+    }
+
     // Queue the next button/keyboard turn once the previous one has settled.
-    if (!anim.current && store.target !== turned.current) {
+    if (!closing.current && !anim.current && store.target !== turned.current) {
       anim.current = startTurn(store.target > turned.current)
     }
 
@@ -177,7 +216,9 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     if (a && !a.dragging) {
       // Critically damped spring toward the target side, solved exactly so
       // it behaves the same at any frame rate.
-      const w = 11
+      // Jumping several pages riffles through them faster.
+      const ahead = Math.abs(store.target - turned.current)
+      const w = 11 * Math.min(2.6, 1 + 0.4 * Math.max(0, ahead - 1))
       const x = a.p - a.target
       const decay = Math.exp(-w * dt)
       const c = a.vel + w * x
@@ -200,7 +241,7 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     if (g) {
       g.children.forEach((child, k) => {
         if (k >= n) return
-        const p = cur && cur.sheet === k ? cur.p : k < turned.current ? 1 : 0
+        const p = closing.current ? closing.current.now[k] : cur && cur.sheet === k ? cur.p : k < turned.current ? 1 : 0
         const right = (n - k) * EPS
         const left = k * EPS
         child.position.z = right * (1 - p) + left * p + (cur && cur.sheet === k ? 0.004 : 0)
@@ -216,11 +257,23 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     return { x: p.x, v: p.y / PAGE + 0.5 }
   }
 
+  /** A second finger landed: this is a pinch, so the page lies back down. */
+  const cancelDrag = () => {
+    const a = anim.current
+    if (!a || !a.dragging) return
+    a.dragging = false
+    a.moved = false
+    a.vel = 0
+    a.target = a.startP === 0 ? 0 : 1
+  }
+
   const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (!interactive || closing.current) return
+    pointers.current.add(e.pointerId)
+    if (pointers.current.size > 1) return cancelDrag()
     // Zoomed in, a drag moves the view instead (see ReaderGestures).
-    if (!interactive || zoomStore.zoomed()) return
+    if (zoomStore.zoomed()) return
     e.stopPropagation()
-    ;(e.target as Element | null)?.setPointerCapture?.(e.pointerId)
     // A page still settling is snapped into place so the new gesture wins.
     if (anim.current) {
       anim.current.p = anim.current.target
@@ -233,22 +286,30 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
     const a = startTurn(forward, grabV, lead)
     if (!a) return
     a.dragging = true
+    // Follow the finger in screen space from here on (see the window
+    // listeners), however far it strays from the page.
+    const o = inner.current!.localToWorld(new THREE.Vector3(0, 0, 0)).project(camera)
+    const r = inner.current!.localToWorld(new THREE.Vector3(PAGE, 0, 0)).project(camera)
+    drag.current = { id: e.pointerId, clientX: e.clientX, x, perPx: PAGE / Math.max(1, (Math.abs(r.x - o.x) / 2) * view.width) }
     a.startX = a.lastX = x
     a.downT = a.lastT = performance.now()
     anim.current = a
   }
 
-  const onMove = (e: ThreeEvent<PointerEvent>) => {
+  const onMove = (e: PointerEvent) => {
     const a = anim.current
-    if (!a || !a.dragging) return
+    const d = drag.current
+    if (!a || !a.dragging || !d || e.pointerId !== d.id) return
     // A second finger means a pinch: let the page fall back.
-    if (zoomStore.get().live) {
-      a.dragging = false
-      a.target = a.startP === 0 ? 0 : 1
-      return
+    if (zoomStore.get().live || pointers.current.size > 1) return cancelDrag()
+    const x = d.x + (e.clientX - d.clientX) * d.perPx
+    // The page only lifts once the finger has clearly set off, so the
+    // first finger of a pinch does not tug at it.
+    if (!a.moved) {
+      if (Math.abs(x - a.startX) < PAGE * 0.04) return
+      a.moved = true
+      a.startX = x
     }
-    const { x } = toLocal(e)
-    if (Math.abs(x - a.startX) > 0.02) a.moved = true
     const p = Math.min(1, Math.max(0, a.startP + (a.startX - x) / (PAGE * 1.6)))
     const now = performance.now()
     const dtS = Math.max(0.001, (now - a.lastT) / 1000)
@@ -260,10 +321,16 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
 
   // Ending a drag must never depend on where the finger is released.
   useEffect(() => {
-    const end = () => onUpRef.current()
+    const end = (e: PointerEvent) => {
+      onUpRef.current()
+      pointers.current.delete(e.pointerId)
+    }
+    const move = (e: PointerEvent) => onMoveRef.current(e)
+    addEventListener('pointermove', move)
     addEventListener('pointerup', end)
     addEventListener('pointercancel', end)
     return () => {
+      removeEventListener('pointermove', move)
       removeEventListener('pointerup', end)
       removeEventListener('pointercancel', end)
     }
@@ -272,8 +339,15 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
   const onUp = () => {
     const a = anim.current
     if (!a || !a.dragging) return
+    // Lifting one finger of two is not a tap.
+    if (pointers.current.size > 1) return cancelDrag()
     a.dragging = false
     if (!a.moved) {
+      // Pressed and held without moving: not a tap, the page settles back.
+      if (performance.now() - a.downT > 350) {
+        a.target = a.startP === 0 ? 0 : 1
+        return
+      }
       // A tap turns the page toward the side tapped, unless it turns out to
       // be the first half of a double tap (which zooms instead).
       const forward = a.startP === 0
@@ -287,6 +361,8 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
   }
   const onUpRef = useRef(onUp)
   onUpRef.current = onUp
+  const onMoveRef = useRef(onMove)
+  onMoveRef.current = onMove
 
   return (
     <group>
@@ -302,9 +378,6 @@ export function Booklet({ album, quality, interactive, style = 'cd', size = PAGE
         <mesh
           position={[0, 0, 0.6]}
           onPointerDown={onDown}
-          onPointerMove={onMove}
-          onPointerUp={onUp}
-          onPointerCancel={onUp}
         >
           <planeGeometry args={[PAGE * 2.6, PAGE * 1.3]} />
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />

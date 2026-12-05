@@ -114,6 +114,10 @@ export function ReaderGestures() {
         if (zoomStore.get().scale < 1.08) zoomStore.set({ scale: 1, x: 0, y: 0 })
         zoomStore.set({ live: false })
         down = null
+        lastTap = null
+        // The finger still down carries on moving the view.
+        const rest = [...pointers.values()][0]
+        if (rest && zoomStore.zoomed()) pan = { x: rest.x, y: rest.y, moved: true }
         return
       }
       if (pan) {
