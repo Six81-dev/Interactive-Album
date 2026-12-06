@@ -5,8 +5,8 @@
     { "image": "S02.jpg", "start": 37.0, "in": "fade", "inTime": 2.0, "from": [0.5, 0.5, 1.05], "to": [0.68, 0.38, 1.35], "light": [0.85, 0.1], "rays": 0.25, "water": [0.0, 0.42, 0.62, 0.95], "mist": 0.7, "mistY": 0.3, "warm": -0.4, "sat": 0.85 },
     { "image": "S03.jpg", "start": 46.5, "in": "dissolve", "inTime": 1.2, "from": [0.4, 0.45, 1.25], "to": [0.62, 0.55, 1.25], "light": [0.6, 0.05], "rays": 0.4, "water": [0.0, 0.42, 0.25, 1.0], "mist": 0.4, "mistY": 0.3, "warm": -0.3, "sat": 0.8 },
     { "image": "S04.jpg", "start": 50.2, "in": "zoom", "inTime": 0.6, "from": [0.5, 0.55, 1.0], "to": [0.52, 0.38, 1.35], "light": [0.85, 0.02], "rays": 0.6, "dust": 0.6, "pulse": 0.6, "shake": 0.3 },
-    { "image": "S05.jpg", "start": 57.3, "in": "fade", "inTime": 1.5, "from": [0.5, 0.45, 1.15], "to": [0.4, 0.5, 1.4], "light": [0.85, 0.05], "rays": 0.55, "water": [0.0, 0.5, 0.3, 0.95], "dust": 0.3 },
-    { "image": "S06.jpg", "start": 63.8, "in": "dissolve", "inTime": 1.6, "from": [0.45, 0.48, 1.15], "to": [0.4, 0.6, 1.4], "light": [0.4, 0.0], "rays": 0.0, "water": [0.0, 0.38, 0.5, 0.95], "flicker": [0.63, 0.81, 0.8], "embers": 0.25, "mist": 0.4, "mistY": 0.4, "warm": -0.2 },
+    { "image": "S05.jpg", "start": 57.3, "in": "fade", "inTime": 1.5, "from": [0.5, 0.45, 1.15], "to": [0.4, 0.5, 1.4], "light": [0.7, 0.12], "rays": 0.55, "water": [0.0, 0.5, 0.3, 0.95], "dust": 0.3 },
+    { "image": "S06.jpg", "start": 63.8, "in": "dissolve", "inTime": 1.6, "from": [0.45, 0.48, 1.15], "to": [0.4, 0.6, 1.4], "light": [0.68, 0.09], "rays": 0.0, "water": [0.0, 0.38, 0.5, 0.95], "flicker": [0.63, 0.81, 0.8], "embers": 0.25, "mist": 0.4, "mistY": 0.4, "warm": -0.2 },
     { "image": "S07.jpg", "start": 70.6, "in": "burn", "inTime": 1.0, "from": [0.45, 0.5, 1.05], "to": [0.68, 0.38, 1.3], "light": [0.72, 0.0], "rays": 0.8, "dust": 0.4, "pulse": 0.6, "warm": 0.1 },
     { "image": "S08.jpg", "start": 80.4, "in": "burn", "inTime": 1.0, "from": [0.5, 0.45, 1.0], "to": [0.58, 0.6, 1.4], "light": [0.85, 0.0], "rays": 1.0, "water": [0.0, 0.5, 1.0, 1.0], "dust": 0.7, "pulse": 1, "shake": 0.5, "warm": 0.25 },
     { "image": "S09.jpg", "start": 84.3, "in": "zoom", "inTime": 0.8, "from": [0.45, 0.45, 1.15], "to": [0.55, 0.38, 1.35], "light": [0.62, 0.0], "rays": 0.9, "water": [0.25, 0.32, 0.6, 0.6], "dust": 0.6, "pulse": 1, "shake": 0.3, "warm": 0.2 },
@@ -19,6 +19,6 @@
     { "image": "S16.jpg", "start": 195.3, "in": "fade", "inTime": 2.0, "from": [0.5, 0.55, 1.0], "to": [0.5, 0.3, 1.35], "light": [0.72, 0.02], "rays": 0.8, "dust": 0.6, "warm": 0.3 },
     { "image": "S17.jpg", "start": 202.6, "in": "dissolve", "inTime": 1.6, "from": [0.72, 0.45, 1.2], "to": [0.2, 0.4, 1.3], "light": [0.05, 0.0], "rays": 0.5, "dust": 0.4, "water": [0.0, 0.3, 0.25, 0.42], "warm": 0.3 },
     { "image": "S18.jpg", "start": 216.2, "in": "burn", "inTime": 1.2, "from": [0.5, 0.5, 1.0], "to": [0.5, 0.42, 1.3], "light": [0.47, 0.0], "rays": 1.0, "water": [0.0, 0.3, 0.55, 0.5], "dust": 0.6, "pulse": 1, "shake": 0.3, "sat": 1.1 },
-    { "image": "S19.jpg", "start": 239.4, "in": "fade", "inTime": 2.5, "from": [0.6, 0.45, 1.25], "to": [0.45, 0.4, 1.0], "light": [0.35, 0.08], "rays": 0.8, "water": [0.0, 0.2, 1.0, 0.65], "embers": 0.2, "dust": 0.3, "warm": 0.5, "outTime": 6 }
+    { "image": "S19.jpg", "start": 239.4, "in": "fade", "inTime": 2.5, "from": [0.6, 0.45, 1.25], "to": [0.45, 0.4, 1.0], "light": [0.82, 0.18], "rays": 0.8, "water": [0.0, 0.2, 1.0, 0.65], "embers": 0.2, "dust": 0.3, "warm": 0.5, "outTime": 6 }
   ]
 }
