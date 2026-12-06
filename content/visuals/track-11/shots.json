@@ -1,0 +1,24 @@
+{
+  "note": "Slideshow for the visual player. Times are seconds into the song. Points are fractions of the image (0,0 top left). from/to = [centre x, centre y, zoom]. light = where the light comes from. Effects run 0 to 1. Every shot stays zoomed in a little so painted signatures in the corners stay off screen.",
+  "shots": [
+    { "image": "S01.jpg", "start": 0, "in": "black", "inTime": 7, "from": [0.4, 0.4, 1.3], "to": [0.6, 0.5, 1.12], "light": [0.18, 0.05], "rays": 0.8, "mist": 0.6, "mistY": 0.35, "dust": 0.2, "warm": 0.1, "pulse": 0.2 },
+    { "image": "S02.jpg", "start": 24.27, "in": "fade", "inTime": 2.5, "from": [0.5, 0.6, 1.12], "to": [0.55, 0.3, 1.3], "light": [0.6, 0.1], "rays": 0.2, "flicker": [0.7, 0.86, 0.8], "embers": 0.4, "warm": -0.1, "pulse": 0.2 },
+    { "image": "S03.jpg", "start": 62.26, "in": "dissolve", "inTime": 1.5, "from": [0.6, 0.45, 1.3], "to": [0.5, 0.5, 1.12], "light": [0.69, 0.15], "rays": 0.5, "flicker": [0.69, 0.2, 1.0], "embers": 0.7, "dust": 0.3, "pulse": 0.4 },
+    { "image": "S04.jpg", "start": 73.21, "in": "dissolve", "inTime": 1, "from": [0.5, 0.5, 1.12], "to": [0.5, 0.55, 1.3], "light": [0.3, 0.0], "rays": 0.9, "dust": 0.3, "warm": 0.15, "pulse": 0.3 },
+    { "image": "S05.jpg", "start": 77, "in": "dissolve", "inTime": 1, "from": [0.4, 0.45, 1.12], "to": [0.62, 0.4, 1.3], "light": [0.58, 0.1], "rays": 0.9, "dust": 0.3, "mist": 0.2, "mistY": 0.45, "pulse": 0.3 },
+    { "image": "S06.jpg", "start": 84.07, "in": "fade", "inTime": 1, "from": [0.55, 0.5, 1.12], "to": [0.62, 0.42, 1.3], "light": [0.6, 0.15], "rays": 0.6, "dust": 0.3, "warm": 0.2, "pulse": 0.3 },
+    { "image": "S07.jpg", "start": 97.82, "in": "dissolve", "inTime": 1.2, "from": [0.5, 0.5, 1.12], "to": [0.6, 0.5, 1.3], "light": [0.62, 0.25], "rays": 0.8, "dust": 0.6, "warm": 0.2, "pulse": 0.3 },
+    { "image": "S08.jpg", "start": 113.79, "in": "burn", "inTime": 1, "from": [0.35, 0.45, 1.3], "to": [0.55, 0.4, 1.12], "light": [0.62, 0.05], "rays": 1.0, "dust": 0.4, "warm": 0.15, "pulse": 0.6 },
+    { "image": "S10.jpg", "start": 141.45, "in": "fade", "inTime": 1.5, "from": [0.5, 0.5, 1.12], "to": [0.42, 0.45, 1.3], "light": [0.25, 0.1], "rays": 0.5, "flicker": [0.2, 0.68, 0.8], "embers": 0.2, "dust": 0.3, "warm": 0.15, "pulse": 0.3 },
+    { "image": "S09.jpg", "start": 147.39, "in": "dissolve", "inTime": 1.2, "from": [0.55, 0.45, 1.3], "to": [0.5, 0.5, 1.12], "light": [0.6, 0.0], "rays": 0.8, "dust": 0.3, "warm": 0.15, "pulse": 0.3 },
+    { "image": "S11.jpg", "start": 166.6, "in": "burn", "inTime": 1, "from": [0.4, 0.55, 1.3], "to": [0.55, 0.4, 1.12], "light": [0.6, 0.0], "rays": 1.0, "mist": 0.2, "mistY": 0.3, "dust": 0.2, "pulse": 0.6 },
+    { "image": "S12.jpg", "start": 188, "in": "dissolve", "inTime": 1.5, "from": [0.5, 0.55, 1.12], "to": [0.55, 0.4, 1.3], "light": [0.65, 0.0], "rays": 1.0, "flicker": [0.54, 0.48, 0.8], "embers": 0.4, "mist": 0.3, "mistY": 0.25, "pulse": 0.5 },
+    { "image": "S13.jpg", "start": 213, "in": "zoom", "inTime": 0.3, "from": [0.125, 0.5, 3.4], "to": [0.125, 0.45, 3.7], "light": [0.15, 0.1], "rays": 0.8, "mist": 0.2, "mistY": 0.4, "pulse": 0.8, "shake": 0.2 },
+    { "image": "S13.jpg", "start": 214.65, "in": "zoom", "inTime": 0.3, "from": [0.375, 0.5, 3.4], "to": [0.375, 0.45, 3.7], "light": [0.4, 0.05], "rays": 0.6, "dust": 1.0, "pulse": 0.8, "shake": 0.4 },
+    { "image": "S13.jpg", "start": 216.39, "in": "zoom", "inTime": 0.3, "from": [0.625, 0.5, 3.4], "to": [0.625, 0.4, 3.7], "light": [0.56, 0.14], "rays": 1.0, "dust": 0.4, "pulse": 0.8, "shake": 0.2 },
+    { "image": "S13.jpg", "start": 217.89, "in": "zoom", "inTime": 0.3, "from": [0.875, 0.5, 3.4], "to": [0.875, 0.4, 3.7], "light": [0.81, 0.25], "rays": 0.7, "embers": 0.4, "warm": 0.2, "pulse": 0.8, "shake": 0.2 },
+    { "image": "S13.jpg", "start": 219.53, "in": "dissolve", "inTime": 0.8, "from": [0.5, 0.5, 1.12], "to": [0.5, 0.45, 1.25], "light": [0.55, 0.15], "rays": 0.8, "dust": 0.5, "pulse": 0.7 },
+    { "image": "S14.jpg", "start": 230.1, "in": "burn", "inTime": 1, "from": [0.5, 0.35, 1.3], "to": [0.5, 0.5, 1.12], "light": [0.6, 0.1], "rays": 1.0, "dust": 0.4, "warm": 0.15, "pulse": 0.8 },
+    { "image": "S15.jpg", "start": 252.8, "in": "fade", "inTime": 3, "from": [0.5, 0.5, 1.12], "to": [0.45, 0.35, 1.3], "light": [0.94, 0.3], "rays": 0.7, "mist": 0.4, "mistY": 0.4, "dust": 0.2, "warm": -0.1, "pulse": 0.2, "outTime": 8 }
+  ]
+}
