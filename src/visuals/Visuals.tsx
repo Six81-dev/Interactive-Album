@@ -17,6 +17,9 @@ export function Visuals({ album }: { album: Album }) {
   const [failed, setFailed] = useState(false)
   const [ready, setReady] = useState(false)
   const info = album.tracks.find((t) => t.number === track) ?? album.tracks[0]
+  // Read the song length through a ref so a new song never rebuilds the renderer.
+  const durationRef = useRef(duration)
+  durationRef.current = duration
 
   useEffect(() => {
     try {
@@ -33,7 +36,7 @@ export function Visuals({ album }: { album: Album }) {
     const tick = () => {
       const r = renderer.current!
       const t = engine.time()
-      r.frame(t, engine.deck.duration || duration, engine.readLevels())
+      r.frame(t, engine.deck.duration || durationRef.current, engine.readLevels())
       if (!shown && r.ready(t)) {
         shown = true
         setReady(true)
@@ -46,7 +49,7 @@ export function Visuals({ album }: { album: Album }) {
       renderer.current?.dispose()
       renderer.current = null
     }
-  }, [engine, duration])
+  }, [engine])
 
   useEffect(() => {
     let live = true
