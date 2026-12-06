@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Era } from '../audio/eraChain'
 import { useEngine, useEngineState } from '../audio/useEngine'
 import { formatStore, useFormat } from '../app/format'
+import { visualsStore, useVisuals } from '../visuals/visualsStore'
 
 // On-screen transport. The physical players arrive with each format; this bar
 // stays as the accessible control layer (and the TV-remote target).
@@ -16,6 +17,7 @@ export function PlayerBar() {
   const engine = useEngine()
   const s = useEngineState()
   const format = useFormat()
+  const visuals = useVisuals()
 
   return (
     <div className="player" role="group" aria-label="Player">
@@ -51,6 +53,9 @@ export function PlayerBar() {
             </button>
           ))}
         </div>
+        <button className={`chip ${visuals ? 'on' : ''}`} aria-pressed={visuals} onClick={visualsStore.toggle}>
+          Visuals {visuals ? 'on' : 'off'}
+        </button>
         {s.era !== 'cd' && (
           <button
             className={`chip ${s.effects ? 'on' : ''}`}

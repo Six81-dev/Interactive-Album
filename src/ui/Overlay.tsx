@@ -11,6 +11,8 @@ import { jcardPanels, panelForTrack } from '../formats/cassette/textures'
 import { isTv } from '../scene/quality'
 import { LyricsView } from './LyricsView'
 import { PlayerBar } from './PlayerBar'
+import { Visuals } from '../visuals/Visuals'
+import { visualsStore, useVisuals } from '../visuals/visualsStore'
 
 interface OverlayProps {
   album: Album
@@ -68,7 +70,8 @@ export function Overlay({ album, debug }: OverlayProps) {
   const browsing = view === 'shelf'
   useKeys()
   const tv = useMemo(isTv, [])
-  const idle = useIdle(tv && (view === 'player' || view === 'case'), 7000)
+  const visuals = useVisuals()
+  const idle = useIdle(visuals || (tv && (view === 'player' || view === 'case')), visuals ? 3500 : 7000)
 
   // Seven times round, like Jericho, and the hidden page opens.
   const [secret, setSecret] = useState(false)
@@ -84,7 +87,7 @@ export function Overlay({ album, debug }: OverlayProps) {
   }
 
   return (
-    <div className={`overlay view-${view}${tv ? ' tv' : ''}${idle ? ' idle' : ''}`}>
+    <div className={`overlay view-${view}${tv ? ' tv' : ''}${idle ? ' idle' : ''}${visuals ? ' visuals-on' : ''}`}>
       {secret && <Namesake onClose={() => setSecret(false)} />}
       <header className="masthead">
         <p className="artist">{album.artist}</p>
@@ -137,6 +140,8 @@ export function Overlay({ album, debug }: OverlayProps) {
       {reading && (format === 'cassette' ? <JCardControls album={album} /> : <BookletControls album={album} />)}
 
       {hint && <p className="hint">{hint}</p>}
+
+      {visuals && <Visuals album={album} />}
 
       <PlayerBar />
 
@@ -289,7 +294,9 @@ function useKeys() {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return
       const view = viewStore.get()
-      if (e.key === ' ' || e.key === 'MediaPlayPause') {
+      if (e.key === 'v' || e.key === 'V') visualsStore.toggle()
+      else if (visualsStore.get() && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack')) visualsStore.set(false)
+      else if (e.key === ' ' || e.key === 'MediaPlayPause') {
         e.preventDefault()
         engine.toggle()
       } else if (view === 'booklet' && e.key === 'ArrowRight') (formatStore.get() === 'cassette' ? jcardStore.next : bookletStore.next)()

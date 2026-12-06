@@ -1,3 +1,4 @@
+import { useVisuals } from '../visuals/visualsStore'
 import { Canvas, extend, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three/webgpu'
@@ -34,9 +35,12 @@ interface StageProps {
 }
 
 export function Stage({ album, palette, quality, onRendererReady }: StageProps) {
+  // The 3D room rests while the visual player covers it.
+  const visuals = useVisuals()
   return (
     <Canvas
       className="stage"
+      frameloop={visuals ? 'never' : 'always'}
       shadows={quality.shadows ? 'percentage' : false}
       dpr={[1, quality.maxDpr]}
       camera={{ position: [0, 0, 3.4], fov: 35, near: 0.1, far: 50 }}

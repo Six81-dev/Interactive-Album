@@ -311,5 +311,5 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--primary); o
 .overlay.tv button:focus-visible, .overlay.tv select:focus-visible { outline: 4px solid var(--primary); outline-offset: 4px; }
 .overlay.tv .hint { font-size: 1rem; }
 .overlay > * { transition: opacity 0.8s ease; }
-.overlay.idle > *:not(.masthead):not(.namesake) { opacity: 0; }
+.overlay.idle > *:not(.masthead):not(.namesake):not(.visuals) { opacity: 0; }
 .overlay.idle { cursor: none; }
