@@ -1,0 +1,25 @@
+{
+  "note": "Slideshow for the visual player. Times are seconds into the song. Points are fractions of the image (0,0 top left). from/to = [centre x, centre y, zoom]. light = where the light comes from. Effects run 0 to 1.",
+  "shots": [
+    { "image": "S01.jpg", "start": 0, "in": "black", "inTime": 5, "from": [0.42, 0.5, 1.12], "to": [0.45, 0.42, 1.3], "light": [0.75, 0.15], "rays": 0.25, "flicker": [0.87, 0.66, 0.9], "embers": 0.3, "mist": 0.4, "mistY": 0.35, "warm": -0.2 },
+    { "image": "S02.jpg", "start": 20, "in": "fade", "inTime": 2.5, "from": [0.5, 0.5, 1.0], "to": [0.42, 0.42, 1.3], "light": [0.69, 0.1], "rays": 0.55, "water": [0.0, 0.53, 1.0, 1.0], "mist": 0.3, "mistY": 0.6, "warm": -0.5, "sat": 0.85 },
+    { "image": "S03.jpg", "start": 47.7, "in": "dissolve", "inTime": 1.5, "from": [0.45, 0.55, 1.05], "to": [0.68, 0.5, 1.35], "light": [0.74, 0.29], "rays": 0.35, "flicker": [0.75, 0.3, 1.0], "embers": 0.3, "dust": 0.2 },
+    { "image": "S04.jpg", "start": 53.3, "in": "fade", "inTime": 1.5, "from": [0.5, 0.5, 1.0], "to": [0.6, 0.5, 1.45], "light": [0.56, 0.5], "rays": 0.4, "flicker": [0.56, 0.5, 1.2], "mist": 0.3, "mistY": 0.2, "warm": -0.2 },
+    { "image": "S05.jpg", "start": 59.5, "in": "burn", "inTime": 0.5, "from": [0.5, 0.5, 1.05], "to": [0.58, 0.42, 1.3], "light": [0.7, 0.18], "rays": 0.4, "flicker": [0.7, 0.2, 1.2], "embers": 0.5, "dust": 0.3, "pulse": 1, "shake": 0.8 },
+    { "image": "S06.jpg", "start": 65.5, "in": "zoom", "inTime": 0.6, "from": [0.5, 0.5, 1.0], "to": [0.48, 0.55, 1.35], "light": [0.95, 0.38], "rays": 0.2, "flicker": [0.95, 0.38, 1.0], "embers": 0.5, "pulse": 0.6, "shake": 0.4 },
+    { "image": "S07.jpg", "start": 68.4, "in": "zoom", "inTime": 0.6, "from": [0.4, 0.55, 1.25], "to": [0.7, 0.45, 1.25], "light": [0.8, 0.07], "rays": 0.3, "flicker": [0.7, 0.5, 0.6], "embers": 0.4, "pulse": 0.8, "shake": 0.5 },
+    { "image": "S08.jpg", "start": 71.5, "in": "dissolve", "inTime": 2.0, "from": [0.5, 0.5, 1.0], "to": [0.45, 0.35, 1.3], "light": [0.73, 0.07], "rays": 0.3, "flicker": [0.57, 0.77, 1.2], "mist": 0.3, "mistY": 0.3 },
+    { "image": "S09.jpg", "start": 83.0, "in": "burn", "inTime": 1.4, "from": [0.5, 0.6, 1.0], "to": [0.5, 0.4, 1.35], "light": [0.5, 0.25], "rays": 1.0, "dust": 0.5, "embers": 0.3, "mist": 0.4, "mistY": 0.3, "pulse": 0.7, "sat": 1.1 },
+    { "image": "S10.jpg", "start": 98.9, "in": "burn", "inTime": 1.1, "from": [0.5, 0.5, 1.0], "to": [0.47, 0.5, 1.35], "light": [0.62, 0.75], "rays": 0.4, "flicker": [0.62, 0.78, 1.3], "dust": 0.5, "pulse": 1, "shake": 0.3, "warm": 0.2 },
+    { "image": "S11.jpg", "start": 118.8, "in": "fade", "inTime": 2.0, "from": [0.45, 0.5, 1.2], "to": [0.55, 0.42, 1.2], "light": [0.31, 0.33], "rays": 0.25, "flicker": [0.33, 0.33, 0.9], "dust": 0.4, "warm": 0.3 },
+    { "image": "S12.jpg", "start": 139.8, "in": "dissolve", "inTime": 1.8, "from": [0.65, 0.4, 1.25], "to": [0.3, 0.45, 1.25], "light": [0.23, 0.09], "rays": 0.45, "mist": 0.4, "mistY": 0.35, "warm": -0.4 },
+    { "image": "S13.jpg", "start": 161.6, "in": "burn", "inTime": 1.2, "from": [0.55, 0.5, 1.0], "to": [0.65, 0.3, 1.35], "light": [0.63, 0.12], "rays": 0.9, "dust": 0.5, "mist": 0.3, "mistY": 0.6, "pulse": 1, "shake": 0.3, "warm": -0.3 },
+    { "image": "S14.jpg", "start": 185.6, "in": "fade", "inTime": 2.5, "from": [0.4, 0.4, 1.25], "to": [0.68, 0.35, 1.25], "light": [0.26, 0.14], "rays": 0.6, "flicker": [0.82, 0.2, 0.8], "embers": 0.2, "warm": -0.3 },
+    { "image": "S15.jpg", "start": 196.6, "in": "dissolve", "inTime": 2.0, "from": [0.6, 0.5, 1.0], "to": [0.62, 0.45, 1.4], "light": [0.7, 0.3], "rays": 0.3, "flicker": [0.77, 0.55, 1.0], "warm": 0.1 },
+    { "image": "S16.jpg", "start": 208.0, "in": "zoom", "inTime": 0.8, "from": [0.5, 0.55, 1.05], "to": [0.6, 0.4, 1.3], "light": [0.25, 0.07], "rays": 0.9, "dust": 0.5, "pulse": 1, "shake": 0.8, "warm": -0.4, "sat": 0.8 },
+    { "image": "S17.jpg", "start": 215.0, "in": "fade", "inTime": 1.5, "from": [0.5, 0.5, 1.0], "to": [0.55, 0.45, 1.35], "light": [0.6, 0.15], "rays": 0.8, "mist": 0.4, "mistY": 0.3, "dust": 0.4, "pulse": 0.5 },
+    { "image": "S18.jpg", "start": 222.2, "in": "burn", "inTime": 1.2, "from": [0.5, 0.5, 1.0], "to": [0.55, 0.35, 1.3], "light": [0.8, 0.0], "rays": 0.8, "dust": 0.5, "pulse": 0.8, "shake": 0.3, "warm": 0.3 },
+    { "image": "S19.jpg", "start": 235.2, "in": "burn", "inTime": 1.2, "from": [0.5, 0.5, 1.0], "to": [0.64, 0.25, 1.55], "light": [0.95, 0.2], "rays": 0.8, "dust": 0.6, "mist": 0.3, "mistY": 0.55, "pulse": 1, "shake": 0.3, "warm": 0.3 },
+    { "image": "S20.jpg", "start": 255.0, "in": "fade", "inTime": 3.0, "from": [0.5, 0.5, 1.0], "to": [0.4, 0.45, 1.25], "light": [0.3, 0.1], "rays": 0.4, "flicker": [0.28, 0.73, 1.0], "water": [0.11, 0.43, 0.54, 0.62], "mist": 0.4, "mistY": 0.25, "outTime": 8 }
+  ]
+}
